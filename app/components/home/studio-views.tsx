@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Activity, ArrowUpRight, ChevronDown, CornerDownLeft, Radio, Sparkles } from "lucide-react";
+import { ArrowUpRight, ChevronDown, CornerDownLeft, Radio, Sparkles } from "lucide-react";
 import LatticeLoader from "@/app/components/react-bits/micro/lattice-loader";
 import RubberSegment from "@/app/components/react-bits/micro/rubber-segment";
 import { levelStyles, script, STEP_MS, type LogLine, type StudioView } from "@/app/components/home/studio-data";
@@ -293,7 +293,7 @@ const connectorList: Connector[] = [
   { id: "sentry", name: "Sentry", logo: "/logos/sentry.svg", tone: "dark:invert", enabled: true, base: 41 },
   { id: "otlp", name: "OTLP · grafana", icon: Radio, enabled: true, base: 2306 },
   { id: "databuddy", name: "Databuddy", logo: "/logos/databuddy.svg", tone: "invert dark:invert-0", enabled: false, base: 0 },
-  { id: "newrelic", name: "New Relic", icon: Activity, enabled: false, base: 0 },
+  { id: "newrelic", name: "New Relic", logo: "/logos/new-relic.svg", enabled: false, base: 0 },
 ];
 
 function Switch({ on, onToggle, label }: { on: boolean; onToggle: () => void; label: string }) {

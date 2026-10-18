@@ -240,6 +240,7 @@ export default defineDocs({
     posthog: logoIcon("/logos/posthog.svg", "PostHog"),
     react: logoIcon("/logos/reactrouter.svg", "React Router"),
     sentry: logoIcon("/logos/sentry.svg", "Sentry"),
+    newrelic: logoIcon("/logos/new-relic.svg", "New Relic", "object-contain"),
     svelte: logoIcon("/logos/svelte-icon.svg", "SvelteKit"),
     astro: logoIcon("/logos/astro.svg", "Astro"),
     nuxt: logoIcon("/logos/nuxtjs.svg", "Nuxt"),
