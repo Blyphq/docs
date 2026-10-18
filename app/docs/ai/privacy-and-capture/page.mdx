@@ -109,3 +109,7 @@ Recommended default:
 - pair AI capture with `redact.keys`, `redact.paths`, or `redact.patterns` when your metadata contains tenant-specific secrets
 
 See [Configuration](/docs/configuration) for the global `redact` config.
+
+## Eve durable capture
+
+[Eve tracing](/docs/ai/eve#privacy-and-durable-state) applies redaction, exclusions, and bounds before enabled content enters Eve's durable session state, then sanitizes it again for log emission. Content remains in that state until the turn ends and follows Eve's storage and retention policies. Raw provider payload capture is unavailable for the Eve hook.

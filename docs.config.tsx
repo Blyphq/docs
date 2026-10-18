@@ -226,6 +226,7 @@ export default defineDocs({
     client: <GlobeIcon size={16} />,
     databuddy: logoIcon("/logos/databuddy.svg", "Databuddy"),
     elysia: logoIcon("/logos/elysia-seeklogo.svg", "Elysia"),
+    eve: logoIcon("/logos/eve.svg", "Eve"),
     expo: logoIcon("/logos/expo-icon.svg", "Expo"),
     express: logoIcon("/logos/express.svg", "Express"),
     fastify: logoIcon("/logos/fastify-icon.svg", "Fastify"),

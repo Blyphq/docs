@@ -13,6 +13,7 @@ Use Blyp AI tracing when you want LLM calls to emit normalized `ai_trace` record
 
 Blyp splits AI tracing across dedicated entrypoints, so each SDK now has its own setup page:
 
+- [Eve](/docs/ai/eve) for `@blyp/core/ai/eve` and durable agent turns
 - [Better Agent](/docs/ai/better-agent) for `@blyp/core/ai/better-agent`
 - [Vercel AI SDK](/docs/ai/vercel-ai-sdk) for `@blyp/core/ai/vercel`
 - [OpenAI SDK](/docs/ai/openai-sdk) for `@blyp/core/ai/openai` and OpenRouter through the OpenAI-compatible client path
@@ -23,6 +24,7 @@ Blyp splits AI tracing across dedicated entrypoints, so each SDK now has its own
 
 | Entry | Wrapped methods |
 | --- | --- |
+| `@blyp/core/ai/eve` | Eve agent turns, with durable state and model/tool aggregation |
 | `@blyp/core/ai/better-agent` | Better Agent app/plugin runs and manual tracker flows, emitted as one run-level trace per Better Agent run |
 | `@blyp/core/ai/vercel` | Vercel AI SDK `generateText()` and `streamText()` |
 | `@blyp/core/ai/openai` | OpenAI `responses.create()` and `chat.completions.create()`, plus OpenRouter through the OpenAI-compatible client path |
@@ -33,6 +35,9 @@ Blyp splits AI tracing across dedicated entrypoints, so each SDK now has its own
 
 Additional public APIs:
 
+- `blypHook`
+- `BlypEveOptions`
+- `BlypEveTurnResolver`
 - `blypPlugin`
 - `createBetterAgentTracker`
 - `createOpenAITracker`
