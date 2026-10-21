@@ -18,6 +18,8 @@ Blyp ships first-party connector support for:
 - [New Relic](/docs/connectors/newrelic)
 - [OTLP](/docs/connectors/otlp)
 
+For bucket storage, use [S3 Storage](/docs/s3), added in Core v0.1.35. S3 is a primary destination configured with `destination: "s3"` and can run alongside outbound connectors.
+
 As of `@blyp/core@0.1.22`, connector SDKs are installed as optional peers instead of being pulled in transitively by the base package. Install only the peer packages needed by the connectors you actually enable.
 
 ## Runtime model

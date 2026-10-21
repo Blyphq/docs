@@ -14,6 +14,8 @@ Blyp configuration comes from two places:
 
 Runtime overrides are merged on top of the loaded config.
 
+For S3-compatible bucket storage in Core v0.1.35+, set `destination: "s3"` and configure `s3.bucket`, `s3.prefix`, and provider settings. See [S3 Storage](/docs/s3) for AWS S3, Cloudflare R2, MinIO, and optional SQLite recovery.
+
 ## Supported config files
 
 Blyp loads the first matching config file from:

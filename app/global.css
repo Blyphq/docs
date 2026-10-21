@@ -686,6 +686,28 @@
   border-color: var(--rule-strong);
 }
 
+/* Shiki owns the code-block frame; changelog prose must not add an inner card. */
+.fd-changelog-prose figure.shiki pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0.15rem 0.5rem;
+  box-shadow: none;
+}
+
+.fd-changelog-prose figure.shiki pre > code {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+}
+
+.fd-changelog-prose figure.shiki:focus-within button {
+  opacity: 1;
+}
+
 /* Blockquote = signal-ruled aside */
 #nd-page blockquote {
   border-left: 2px solid var(--signal);
