@@ -28,7 +28,7 @@ jobs:
       config: "docs.config.tsx"
       working-directory: "."
       package-manager: "pnpm"
-      pnpm-version: "10"
+      pnpm-version: "11.9.0"
     permissions:
       contents: read
       checks: write
