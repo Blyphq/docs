@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare Workers"
-description: "Use the console-based Workers logger for request-scoped logs and manual request emission."
+description: "Use the Workers logger for request-scoped logs and manual request emission."
 icon: "workers"
 order: 14
 ---
@@ -34,12 +34,51 @@ export default {
 };
 ```
 
+## Send logs to Blyp Cloud
+
+Pass bindings per request. Store the API key as a Worker secret. The `env` option on
+`initWorkersLogger` adds fields to logs, so keep secrets out of that option.
+
+```ts
+import { createWorkersLogger } from '@blyp/core/workers'
+
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext) {
+    const log = createWorkersLogger(request, {
+      cloud: {
+        apiKey: env.BLYP_CLOUD_API_KEY,
+        projectKey: env.BLYP_PROJECT_KEY,
+      },
+      route: '/orders/:id',
+      waitUntil: work => ctx.waitUntil(work),
+    })
+    try {
+      const response = await handleOrder(request)
+      log.emit({ response })
+      return response
+    } catch (error) {
+      log.emit({ error })
+      throw error
+    }
+  },
+}
+```
+
+Use the matched route template to avoid sending IDs from the URL. The request summary
+includes the method, path, status and elapsed milliseconds. Logs for the same request share
+a trace ID. The SDK continues a valid W3C `traceparent` or generates an ID. To propagate it,
+call `requestTraceId(request)` from the same module and use that ID in a downstream traceparent.
+
+The SDK captures available file, line and function details and forwards error stacks.
+Bundled Workers report generated locations unless the ingest server has the matching source map.
+For build metadata, pass `cloud.git` with `provider`, `repositoryFullName`, `branch`, and `commitSha`.
+
 ## Differences from the Node/Bun adapters
 
 - no file logging
 - no `blyp.config.json`
 - no automatic client log ingestion
-- console-based output only
+- console output by default, with optional Cloud delivery
 - request logs are emitted manually through `emit()`
 
 ## Error emission

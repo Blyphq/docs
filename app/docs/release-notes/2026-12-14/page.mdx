@@ -1,0 +1,29 @@
+---
+title: "Connect your app to Blyp Cloud"
+description: "Configure the SDK, send a test event and inspect your logs in Blyp Cloud."
+authors: ["Blyp"]
+version: "v0.1.38"
+tags: ["core", "cli", "cloud"]
+---
+
+## Send your first event
+
+With `@blyp/core` 0.1.38 and `@blyp/cli` 0.1.60, you can connect a Node.js or Bun app to [Blyp Cloud](https://cloud.blyp.dev) from your terminal.
+
+Create a project, copy its project key from Settings, and set `BLYP_CLOUD_API_KEY` in your server environment and terminal. Keep this API key out of browser code and source control.
+
+Replace `blyp_proj_example` with your project key and run these commands in the app directory.
+
+```sh
+npm install @blyp/core
+npx @blyp/cli cloud init blyp_proj_example
+npx @blyp/cli cloud test
+```
+
+Look for **Hello from Blyp CLI** in Recent logs. If your app already has a configuration file, the CLI prints the settings to merge.
+
+## Investigate events
+
+Hover over an activity chart to see the counts for that time period. The live feed highlights each log level. Open an event to inspect its source location and repository metadata when available.
+
+See [Cloud configuration](/docs/configuration#blyp-cloud) and [Cloudflare Workers setup](/docs/integrations/workers#send-logs-to-blyp-cloud).
