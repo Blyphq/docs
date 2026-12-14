@@ -1,0 +1,43 @@
+---
+title: "Cloud"
+description: "Send your first log from Node.js or Bun to Blyp Cloud and verify it in the dashboard."
+icon: "cloud"
+order: 2.5
+---
+
+# Cloud
+
+Use Blyp Cloud to search logs from your app in a shared dashboard. This guide covers Node.js and Bun. For other runtimes, see the [integration guides](/docs/integrations#send-logs-to-blyp-cloud).
+
+## Get your keys
+
+1. Open your project in Blyp Cloud or create one.
+2. Copy the **project key** from **Project settings**. It starts with `blyp_proj_` and identifies the project that receives your logs.
+3. Under **Account → API keys**, create an API key as a member of the project. Set `BLYP_CLOUD_API_KEY` in your server environment and the shell running the CLI. Keep this secret out of client code and source control.
+
+## Connect your app
+
+Run these commands from your app directory, replacing `blyp_proj_example` with your project key.
+
+```sh
+npm install @blyp/core
+npx @blyp/cli cloud init blyp_proj_example
+npx @blyp/cli cloud test
+```
+
+`cloud init` creates `blyp.config.json`. If you already have a config, merge the [Cloud settings](/docs/cloud/configuration) it prints into that file before running `cloud test`.
+
+Open **Recent logs** in your project and look for **Hello from Blyp CLI**. If it doesn't appear, [check the connection](/docs/cloud/configuration#check-the-connection).
+
+## Log from your server
+
+Restart your app so it picks up the new configuration. Your existing logger calls now send events to Cloud.
+
+```ts
+import { logger } from '@blyp/core'
+
+logger.info('Hello from Blyp')
+await logger.flush()
+```
+
+Long-running servers flush automatically. In a script or serverless handler, await `logger.flush()` before exiting or returning.

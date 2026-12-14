@@ -62,6 +62,10 @@ logger.error(new Error("Failed to load profile"));
 logger.child({ feature: "checkout" }).warn("Validation failed");
 ```
 
+## Send logs to Blyp Cloud
+
+[Configure Cloud](/docs/cloud) on your backend. Set the Expo logger's `endpoint` to your backend's full client ingestion URL, such as `https://api.example.com/inngest`. The server forwards accepted events to Cloud. Keep the API key on the server and out of `EXPO_PUBLIC_*` variables.
+
 ## Important Expo-specific behavior
 
 - `endpoint` is required

@@ -166,6 +166,8 @@ See [Parse Error](/docs/errors/parse-error) for server and browser parsing patte
 
 ## Pairing with server adapters
 
+To send browser logs to [Blyp Cloud](/docs/cloud), configure Cloud on your server and send browser events to your app's client ingestion route (default `/inngest`). Keep `BLYP_CLOUD_API_KEY` on the server. Use the handler's `validate` hook to check incoming requests.
+
 Most server-side adapters automatically register or expose a handler for the configured client ingestion path:
 
 - programmatic server adapters auto-register `POST /inngest`

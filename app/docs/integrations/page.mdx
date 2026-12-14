@@ -14,6 +14,14 @@ Blyp integrations cover browser logging, mobile transport, and server-side adapt
 - emit HTTP lifecycle logs when the platform has a request lifecycle
 - optionally ingest or sync client logs to your backend
 
+## Send logs to Blyp Cloud
+
+Node.js and Bun server adapters use the [standard Cloud setup](/docs/cloud). A few runtimes handle delivery differently.
+
+- [Cloudflare Workers](/docs/integrations/workers#send-logs-to-blyp-cloud) use request bindings and `waitUntil`.
+- [Browser clients](/docs/integrations/client#pairing-with-server-adapters) and [Expo apps](/docs/integrations/expo#send-logs-to-blyp-cloud) send logs through your backend.
+- [Convex](/docs/integrations/convex#blyp-cloud) uses a separate logger with its own export options.
+
 ## Integration map
 
 | Framework | Import path | Main API | Where the logger is exposed |

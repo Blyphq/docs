@@ -3,6 +3,7 @@ import { fumadocs } from "@farming-labs/theme/default";
 import {
   BookOpen,
   Bot,
+  Cloud,
   Code,
   Database,
   FileText,
@@ -215,6 +216,7 @@ export default defineDocs({
     },
   },
   icons: {
+    cloud: <Cloud size={16} />,
     book: <BookOpen size={16} />,
     rocket: <Rocket size={16} />,
     terminal: <Terminal size={16} />,

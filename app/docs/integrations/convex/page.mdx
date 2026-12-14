@@ -24,6 +24,10 @@ export const send = mutation({
 });
 ```
 
+## Blyp Cloud
+
+The `@blyp/core/convex` logger has no built-in Cloud destination. To forward logs, send an HTTP request from a [Convex action](#queries-mutations-and-actions) to your own authenticated backend and log the event there using the [Cloud setup](/docs/cloud).
+
 ## Convex-only config
 
 If you are not sharing a config file, pass vendor objects to `configureConvexLogger()`. Convex compiles each one to isolate-safe `fetch` from actions:
