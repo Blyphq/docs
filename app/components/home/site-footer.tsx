@@ -84,7 +84,7 @@ export function Faq() {
           Before you swap your logger.
         </h2>
         <p className="mt-5 max-w-[24rem] text-[1.02rem] leading-8 text-muted-foreground">
-          Something else on your mind? The docs are searchable, and so is the MCP server.
+          Something else on your mind? Search the docs or connect your agent to Blyp Cloud.
         </p>
       </div>
       <div className="border-b border-border">

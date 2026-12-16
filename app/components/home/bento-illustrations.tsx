@@ -175,9 +175,9 @@ const clients: Client[] = [
 ];
 
 const calls = [
-  { tool: "list_docs", args: "", result: "navigation graph · every page" },
-  { tool: "search_docs", args: '"request-scoped logging"', result: "structured-logs, basic-usage, …" },
-  { tool: "read_page", args: '"/docs/installation"', result: "# Installation · markdown" },
+  { tool: "get_project", args: "", result: "checkout · 30 days retention" },
+  { tool: "search_logs", args: 'level: "error"', result: "payment timeout · trace f32a" },
+  { tool: "get_trace", args: 'traceId: "f32a"', result: "12 events · checkout" },
 ];
 
 const STEP = 2600;
@@ -315,8 +315,8 @@ export function McpIllustration() {
               />
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-[0.74rem] font-semibold">blyp-docs</span>
-              <span className="block truncate font-mono text-[0.58rem] text-muted-foreground">blyp.dev/mcp</span>
+              <span className="block truncate text-[0.74rem] font-semibold">blyp</span>
+              <span className="block truncate font-mono text-[0.58rem] text-muted-foreground">api.blyp.dev/mcp</span>
             </span>
             <span className="ml-auto hidden rounded-full border border-border px-1.5 py-0.5 text-[0.56rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground sm:inline">
               read-only

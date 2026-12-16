@@ -329,13 +329,13 @@ export function FeatureBento() {
           index={6}
           className="md:col-span-3"
           eyebrow="MCP"
-          title="These docs speak MCP."
-          body="Point Cursor, Claude Code, Codex, or any MCP client at the docs server and let it list, search, and read Blyp pages."
+          title="Manage Blyp from your editor."
+          body="Search Cloud logs, follow traces and manage alert rules from Cursor, Claude Code or Codex."
           href="/docs/mcp"
         >
           <McpIllustration />
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <CopyCommand command="https://www.blyp.dev/mcp" prompt="mcp" />
+            <CopyCommand command="https://api.blyp.dev/mcp" prompt="mcp" />
             <a
               href="/llms.txt"
               className="font-mono text-[0.75rem] text-muted-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:text-foreground hover:decoration-primary"
