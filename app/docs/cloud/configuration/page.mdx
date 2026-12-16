@@ -1,0 +1,40 @@
+---
+title: "Cloud configuration"
+description: "Configure an existing Blyp app and troubleshoot a failed test event."
+icon: "settings"
+order: 1
+---
+
+# Cloud configuration
+
+If you ran `cloud init` successfully, your configuration is ready. To configure an existing app manually, merge these fields into `blyp.config.ts` and [set your API key](/docs/cloud#get-your-keys).
+
+```ts
+import { defineConfig } from '@blyp/core/config'
+
+export default defineConfig({
+  destination: 'cloud',
+  cloud: {
+    projectKey: 'blyp_proj_example',
+  },
+})
+```
+
+Replace the example with your project key, or omit `projectKey` and set `BLYP_PROJECT_KEY`. Keep the account API key in `BLYP_CLOUD_API_KEY`.
+
+Cloud replaces local file storage. The SDK buffers up to 10,000 events in memory. You can adjust `cloud.batchSize` (1–500) and `cloud.flushIntervalMs`. Check the result of `await logger.flush()` for failed deliveries. Failed events are not saved for replay.
+
+## Check the connection
+
+Run `npx @blyp/cli cloud test` from the app directory. Look for **Hello from Blyp CLI** in your project's recent logs. If delivery fails, check the HTTP response.
+
+| Response | What to check |
+| --- | --- |
+| 401 | Check the account API key in the current shell. |
+| 403 | Confirm the account belongs to the project. |
+| 404 | Copy the project key again from Project settings. |
+| 409 | If you set `cloud.region`, match the project's region (`eu` or `us`). |
+
+## Link logs to source code
+
+Blyp reads Git metadata from GitHub Actions, GitLab CI, or Vercel when those variables are available at runtime. Otherwise set `BLYP_GIT_REPOSITORY`, `BLYP_GIT_BRANCH`, and `BLYP_GIT_COMMIT` for GitHub, or pass `cloud.git` for GitHub or GitLab.

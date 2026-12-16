@@ -36,11 +36,18 @@ export default {
 
 ## Send logs to Blyp Cloud
 
-Pass bindings per request. Store the API key as a Worker secret. The `env` option on
+Install `@blyp/core` and [get your keys](/docs/cloud#get-your-keys). Set `BLYP_PROJECT_KEY` as a Worker variable and `BLYP_CLOUD_API_KEY` as a Worker secret.
+
+Pass bindings per request. The `env` option on
 `initWorkersLogger` adds fields to logs, so keep secrets out of that option.
 
 ```ts
 import { createWorkersLogger } from '@blyp/core/workers'
+
+interface Env {
+  BLYP_PROJECT_KEY: string
+  BLYP_CLOUD_API_KEY: string
+}
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
@@ -53,7 +60,7 @@ export default {
       waitUntil: work => ctx.waitUntil(work),
     })
     try {
-      const response = await handleOrder(request)
+      const response = Response.json({ ok: true })
       log.emit({ response })
       return response
     } catch (error) {

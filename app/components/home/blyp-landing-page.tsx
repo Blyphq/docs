@@ -111,13 +111,13 @@ export function BlypLandingPage() {
                 <div>
                   <motion.div {...rise(0)}>
                     <Link
-                      href="/docs/s3"
+                      href="/docs/cloud"
                       className="group/new inline-flex items-center gap-2.5 rounded-md border border-border bg-card py-1 pl-1 pr-3 text-[0.82rem] text-foreground/85 shadow-xs transition-[border-color,box-shadow] duration-300 hover:border-primary/40 hover:shadow-sm"
                     >
                       <span className="rounded-[4px] bg-primary-soft px-1.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-primary-soft-foreground">
                         New
                       </span>
-                      Introducing S3 storage
+                      Introducing Cloud
                       <ArrowRight className="size-3.5 transition-transform duration-300 ease-out-expo group-hover/new:translate-x-0.5" aria-hidden />
                     </Link>
                   </motion.div>

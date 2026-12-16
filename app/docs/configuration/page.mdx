@@ -18,32 +18,7 @@ For S3-compatible bucket storage in Core v0.1.35+, set `destination: "s3"` and c
 
 ## Blyp Cloud
 
-Follow the [Cloud setup guide](/docs/installation#connect-to-blyp-cloud) or add this to `blyp.config.ts` in a Node.js or Bun app.
-
-```ts
-import { defineConfig } from '@blyp/core/config'
-
-export default defineConfig({
-  destination: 'cloud',
-  cloud: {
-    projectKey: 'blyp_proj_example',
-    batchSize: 25,
-    flushIntervalMs: 2000,
-  },
-})
-```
-
-Set `BLYP_CLOUD_API_KEY` in the server environment. Omit `cloud.projectKey` to use `BLYP_PROJECT_KEY`.
-Requests go to `https://api.blyp.dev/ingest`. For a local server, set `BLYP_CLOUD_URL=http://localhost:3003`.
-Set `cloud.region` to `'eu'` or `'us'` to require that the project matches that region.
-
-The SDK uses available GitHub Actions, GitLab CI or Vercel build variables for Git metadata.
-When those variables are absent at runtime, set `BLYP_GIT_REPOSITORY`, `BLYP_GIT_BRANCH`
-and `BLYP_GIT_COMMIT` for GitHub, or pass `cloud.git` for GitHub or GitLab. For
-[Cloudflare Workers](/docs/integrations/workers#send-logs-to-blyp-cloud), pass the bindings per request.
-
-Cloud replaces local file storage. It buffers up to 10,000 events in memory and accepts a batch size from 1 to 500.
-Failed sends and queue overflow are reported by `logger.flush()`. Failed events are not persisted for later replay.
+See [Cloud configuration](/docs/cloud/configuration) for the Cloud destination, environment variables, and delivery settings.
 
 ## Supported config files
 
