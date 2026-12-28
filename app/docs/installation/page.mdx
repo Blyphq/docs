@@ -36,17 +36,17 @@ Subpath errors usually mean an outdated core package or a missing optional peer.
 Use `@latest` to install or upgrade to the release tagged `latest` on npm. Keep using `@blyp/core` in your imports.
 
 ```bash
-# Bun (recommended)
-bun add @blyp/core@latest
-
 # npm
 npm install @blyp/core@latest
 
 # pnpm
 pnpm add @blyp/core@latest
 
-# yarn
+# Yarn
 yarn add @blyp/core@latest
+
+# Bun
+bun add @blyp/core@latest
 ```
 
 ## Check your first local log
@@ -100,8 +100,9 @@ Blyp ships one package, but framework adapters rely on the framework you already
 | Elysia | `@blyp/core/elysia` | `elysia` |
 | Expo | `@blyp/core/expo` | `expo-network` in your Expo app |
 | Hono | `@blyp/core/hono` | `hono` |
+| [HyperJS](/docs/integrations/hyperjs) | `@blyp/core/hyperjs` | Generated `@hyper/core` on Bun |
 | Express | `@blyp/core/express` | `express` |
-| Fastify | `@blyp/core/fastify` | `fastify` |
+| Fastify | `@blyp/core/fastify` | `fastify` and `fastify-plugin` |
 | NestJS | `@blyp/core/nestjs` | `@nestjs/*`, `rxjs` |
 | Next.js App Router | `@blyp/core/nextjs` | `next` |
 | TanStack Start | `@blyp/core/tanstack-start` | `@tanstack/react-start` |
