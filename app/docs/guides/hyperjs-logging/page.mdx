@@ -13,7 +13,7 @@ Register `createLogger()` once on your root Hyper app. Read `x-blyp-trace-id` fr
 
 ## Give the order handler a request logger
 
-Start in a [Hyper project](https://hyperjs.ai/docs) on Bun. Keep the generated `@hyper/core` module and its TypeScript alias. [Install Core](/docs/installation) with `bun add @blyp/core@0.1.42`. Remove the template's `@hyper/log` plugin if Blyp will own access logging. Two independent access loggers can count every request twice.
+Start in a [Hyper project](https://hyperjs.ai/docs) on Bun. Keep the generated `@hyper/core` module and its TypeScript alias. [Install Core](/docs/installation) with `bun add @blyp/core@latest`. Remove the template's `@hyper/log` plugin if Blyp will own access logging. Two independent access loggers can count every request twice.
 
 Save this as `src/orders.ts`. Extending `AppContext` lets TypeScript check the logger and trace ID on each request.
 
