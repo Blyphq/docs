@@ -39,8 +39,7 @@ export const changelogEntries: GeneratedChangelogEntry[] = [
     Component: ChangelogEntry1,
     metadata: {
       title: "Trace HyperJS requests with Blyp",
-      description:
-        "Connect handler events to HTTP responses and explore 14 scenarios in a local Hyper app.",
+      description: "Connect handler events to HTTP responses with request tracing in HyperJS.",
       authors: ["Blyp"],
       version: "v0.1.42",
       tags: ["core", "hyperjs", "bun"],

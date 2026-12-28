@@ -75,13 +75,9 @@ try {
   await run("server.ts", async (url, request) => {
     const scenarios = await (await fetch(url + "/demo/scenarios")).json();
     assert.equal(scenarios.length, 14);
-    for (const scenario of scenarios) {
-      const { name, status, count } = scenario;
-      await request(scenario);
-      assert(guide.includes(`| ${name} | ${status} | ${count} |`), name);
-    }
+    for (const scenario of scenarios) await request(scenario);
   });
-  console.log("Verified four tutorial requests and all 14 explorer rows.");
+  console.log("Verified four tutorial requests and 14 SDK scenarios.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }
