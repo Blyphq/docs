@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: ["@blyp/core", "eve", "ai"] }
   prerequisites: [Node.js 24 or newer, Eve ~0.80.1, and Eve's AI SDK 7 peer are installed.]
   files: [agent/agent.ts, agent/hooks/blyp.ts, blyp.config.ts]
-  commands: ["pnpm add @blyp/core@0.1.34 eve@~0.80.1 ai@^7.0.137"]
+  commands: ["pnpm add @blyp/core@latest eve@~0.80.1 ai@^7.0.137"]
   sideEffects: [Enabled capture persists sanitized content in Eve durable state and configured Blyp destinations.]
   verification: [Complete a multi-step turn and confirm one ai_trace with sdk eve-sdk and operation eve.turn.]
   rollback: [Remove agent/hooks/blyp.ts and the Blyp-specific external dependency setting.]
@@ -38,7 +38,7 @@ Added in `@blyp/core@0.1.34`, the integration uses Eve's hooks and durable conte
 Run Eve on **Node.js 24 or newer**, with Eve `~0.80.1` and its AI SDK 7 peer:
 
 ```bash
-bun add @blyp/core@0.1.34 eve@~0.80.1 ai@^7.0.137
+bun add @blyp/core@latest eve@~0.80.1 ai@^7.0.137
 ```
 
 Eve tracing uses `eve/hooks` and `eve/context`. Blyp's separate [Vercel AI SDK adapter](/docs/ai/vercel-ai-sdk) targets AI SDK 6. Keep that integration separate from the Eve application's SDK 7 dependency.

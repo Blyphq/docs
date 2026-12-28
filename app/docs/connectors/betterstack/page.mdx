@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: ["@blyp/core", "@logtail/node", "@sentry/node"] }
   prerequisites: [A Better Stack source token and ingestion endpoint are available.]
   files: [blyp.config.ts, .env]
-  commands: ["pnpm add @blyp/core @logtail/node @sentry/node"]
+  commands: ["pnpm add @blyp/core@latest @logtail/node @sentry/node"]
   sideEffects: [Logs and selected exceptions leave the application for Better Stack.]
   verification: [Emit a uniquely named test record, flush Blyp, and find it in the configured source.]
   rollback: [Set connectors.betterstack to false and remove unused peer packages.]

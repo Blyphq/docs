@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: ["pino", "@blyp/core"] }
   prerequisites: [Inventory Pino transports, serializers, child bindings, redaction, and request middleware before editing.]
   files: [package.json, blyp.config.ts, src]
-  commands: ["pnpm add @blyp/core"]
+  commands: ["pnpm add @blyp/core@latest"]
   sideEffects: [Log formatting, destinations, and request lifecycle behavior change during migration.]
   verification: [Compare representative info, error, child-context, and HTTP records before removing Pino.]
   rollback: [Keep the Pino dependency and original logger module until output parity is confirmed.]
@@ -46,16 +46,16 @@ Install `@blyp/core` with your package manager:
 
 ```bash
 # Bun (recommended)
-bun add @blyp/core
+bun add @blyp/core@latest
 
 # npm
-npm install @blyp/core
+npm install @blyp/core@latest
 
 # pnpm
-pnpm add @blyp/core
+pnpm add @blyp/core@latest
 
 # yarn
-yarn add @blyp/core
+yarn add @blyp/core@latest
 ```
 
 ## Let AI do the migration first

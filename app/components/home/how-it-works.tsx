@@ -243,7 +243,7 @@ function InstallPanel({ onSettle }: PanelProps) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <CopyCommand command="bun add @blyp/core" />
+        <CopyCommand command="bun add @blyp/core@latest" />
         <CopyCommand command="bunx @blyp/cli skills install" />
       </div>
       <div className="blyp-terminal-surface overflow-hidden rounded-lg border border-black/40 font-mono text-[0.78rem] leading-7 shadow-md">
@@ -260,7 +260,7 @@ function InstallPanel({ onSettle }: PanelProps) {
         </div>
         <div className="px-4 py-3" key={run}>
           <p className="blyp-line-in">
-            <span className="text-white/40">$</span> bun add @blyp/core
+            <span className="text-white/40">$</span> bun add @blyp/core@latest
           </p>
           <p className="blyp-line-in text-white/55 [animation-delay:120ms]">installed @blyp/core · 1 package in 412ms</p>
           <p className="blyp-line-in mt-2 [animation-delay:260ms]">

@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: ["@blyp/core", "@sentry/node"] }
   prerequisites: [A Sentry DSN and project are available.]
   files: [blyp.config.ts, .env]
-  commands: ["pnpm add @blyp/core @sentry/node"]
+  commands: ["pnpm add @blyp/core@latest @sentry/node"]
   sideEffects: [Logs and configured error context leave the application for Sentry.]
   verification: [Emit a unique record, flush Blyp, and locate it in Sentry Logs.]
   rollback: [Set connectors.sentry to false and remove the optional peer if unused.]

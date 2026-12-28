@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: ["@blyp/core", "mongoose"] }
   prerequisites: [A MongoDB deployment is reachable and Mongoose can connect to it.]
   files: [blyp.config.ts, src/db/mongoose.ts]
-  commands: ["pnpm add @blyp/core mongoose"]
+  commands: ["pnpm add @blyp/core@latest mongoose"]
   sideEffects: [Blyp writes documents and creates or relies on collection indexes.]
   verification: [Emit and flush a test log, then query the configured collection for it.]
   rollback: [Restore the previous destination and disconnect the Blyp adapter cleanly.]

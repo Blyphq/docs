@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: "@blyp/core" }
   prerequisites: [Identify whether the target runs on a server, browser, Expo, Worker, or framework adapter.]
   files: [blyp.config.ts, src/index.ts]
-  commands: ["pnpm add @blyp/core"]
+  commands: ["pnpm add @blyp/core@latest"]
   sideEffects: [The first run may create local config and log output paths.]
   verification: [Emit a uniquely named info record and confirm it appears in the configured destination.]
   rollback: [Remove the Blyp initialization and restore the previous logging call.]
@@ -86,7 +86,7 @@ Blyp also now has a separate CLI project for local developer workflows, document
 ## Quick start
 
 ```bash
-bun add @blyp/core
+bun add @blyp/core@latest
 ```
 
 > The published npm package is `@blyp/core`. The project, org, and tooling all use the name **Blyp**.

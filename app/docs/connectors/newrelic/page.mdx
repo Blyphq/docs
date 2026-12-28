@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: ["@blyp/core", "@opentelemetry/sdk-logs"] }
   prerequisites: [A New Relic ingest license key and the account region are available.]
   files: [blyp.config.ts, .env]
-  commands: ["pnpm add @blyp/core @opentelemetry/api-logs@^0.206 @opentelemetry/exporter-logs-otlp-http@^0.206 @opentelemetry/resources@^2 @opentelemetry/sdk-logs@^0.206"]
+  commands: ["pnpm add @blyp/core@latest @opentelemetry/api-logs@^0.206 @opentelemetry/exporter-logs-otlp-http@^0.206 @opentelemetry/resources@^2 @opentelemetry/sdk-logs@^0.206"]
   sideEffects: [Selected logs leave the application for New Relic.]
   verification: [Emit a unique record, await flush, and find the message in New Relic Logs.]
   rollback: [Set connectors.newrelic.enabled to false.]
@@ -35,7 +35,7 @@ Use `connectors.newrelic` to export Blyp logs to New Relic over OTLP/HTTP. Added
 For Node/Bun applications, install Blyp and the optional OpenTelemetry log peers:
 
 ```bash
-bun add @blyp/core @opentelemetry/api-logs@^0.206 @opentelemetry/exporter-logs-otlp-http@^0.206 @opentelemetry/resources@^2 @opentelemetry/sdk-logs@^0.206
+bun add @blyp/core@latest @opentelemetry/api-logs@^0.206 @opentelemetry/exporter-logs-otlp-http@^0.206 @opentelemetry/resources@^2 @opentelemetry/sdk-logs@^0.206
 ```
 
 Use a version of `@blyp/core` that includes the `@blyp/core/newrelic` entrypoint. The New Relic Node agent is not required for this log exporter.

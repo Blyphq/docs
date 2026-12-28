@@ -146,7 +146,7 @@ export function BlypLandingPage() {
                       Read the docs
                       <ArrowRight className="size-4 transition-transform duration-300 ease-out-expo group-hover/cta:translate-x-0.5" aria-hidden />
                     </Link>
-                    <CopyCommand command="bun add @blyp/core" />
+                    <CopyCommand command="bun add @blyp/core@latest" />
                   </div>
                   <p className="text-[0.82rem] text-muted-foreground/80">
                     For Next.js, Hono, Express, Elysia, Nuxt, Workers, Expo, and{" "}

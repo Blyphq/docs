@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: ["winston", "@blyp/core"] }
   prerequisites: [Inventory custom formats, transports, default metadata, exception handlers, and request middleware.]
   files: [package.json, blyp.config.ts, src]
-  commands: ["pnpm add @blyp/core"]
+  commands: ["pnpm add @blyp/core@latest"]
   sideEffects: [Formatting and transport pipelines are replaced by Blyp destinations and connectors.]
   verification: [Compare representative levels, metadata, exceptions, and remote outputs before removing Winston.]
   rollback: [Retain the Winston module and dependency until behavior parity is verified.]
@@ -46,16 +46,16 @@ Install `@blyp/core` with your package manager:
 
 ```bash
 # Bun (recommended)
-bun add @blyp/core
+bun add @blyp/core@latest
 
 # npm
-npm install @blyp/core
+npm install @blyp/core@latest
 
 # pnpm
-pnpm add @blyp/core
+pnpm add @blyp/core@latest
 
 # yarn
-yarn add @blyp/core
+yarn add @blyp/core@latest
 ```
 
 ## Let AI do the migration first

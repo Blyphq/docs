@@ -10,7 +10,7 @@ agent:
   appliesTo: { framework: "expo", package: ["@blyp/core", "expo-network"] }
   prerequisites: [A reachable server-side Blyp ingestion handler is deployed or running on the LAN.]
   files: [app.json, src/lib/logger.ts]
-  commands: ["pnpm add @blyp/core", "pnpm exec expo install expo-network"]
+  commands: ["pnpm add @blyp/core@latest", "pnpm exec expo install expo-network"]
   sideEffects: [Client logs can be queued locally and sent over the network.]
   verification: [Emit a unique Expo record, restore connectivity if needed, and confirm server ingestion receives it.]
   rollback: [Remove the Expo logger and restore the previous client logging path.]
@@ -34,7 +34,7 @@ Expo is a mobile/client integration rather than a server adapter. Use it when yo
 Install the package and the Expo network module:
 
 ```bash
-bun add @blyp/core
+bun add @blyp/core@latest
 ```
 
 ```bash

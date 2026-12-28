@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: ["@blyp/core", "@clerk/backend"] }
   prerequisites: [Clerk backend authentication already validates requests.]
   files: [blyp.config.ts, src/lib/logger.ts]
-  commands: ["pnpm add @blyp/core @clerk/backend"]
+  commands: ["pnpm add @blyp/core@latest @clerk/backend"]
   sideEffects: [Authentication identifiers are attached to logs after sanitization.]
   verification: [Send one authenticated request and confirm its log includes the expected Clerk userId.]
   rollback: [Remove auth.clerk from the framework logger configuration.]
