@@ -6,6 +6,8 @@ settings:
 
 patchedDependencies:
   '@farming-labs/docs@0.2.111': ca1eb4969b3befb249f36273fc6fab2ffef1fbdd4c04e32853c3c18be1b96a92
+  '@farming-labs/next@0.2.111': 7fc3914b39239c1b1c09a21ec8859537a0a32784fc152d741c4aa3176f242adb
+  '@farming-labs/theme@0.2.111': 45f9259524be9b0ff6d112a2008d23303337383a54f91ba065496f56224e1586
 
 importers:
 
@@ -16,10 +18,10 @@ importers:
         version: 0.2.111(patch_hash=ca1eb4969b3befb249f36273fc6fab2ffef1fbdd4c04e32853c3c18be1b96a92)(react@19.2.4)
       '@farming-labs/next':
         specifier: 0.2.111
-        version: 0.2.111(8d687087a1f7289a53c9c90edbccf3fb)
+        version: 0.2.111(patch_hash=7fc3914b39239c1b1c09a21ec8859537a0a32784fc152d741c4aa3176f242adb)(0adb75d5b2eb3ccad85fd0cbdc00d244)
       '@farming-labs/theme':
         specifier: 0.2.111
-        version: 0.2.111(@farming-labs/docs@0.2.111(patch_hash=ca1eb4969b3befb249f36273fc6fab2ffef1fbdd4c04e32853c3c18be1b96a92)(react@19.2.4))(@mdx-js/mdx@3.1.1)(@tailwindcss/oxide@4.2.1)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/mdx@2.0.13)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(lucide-react@0.564.0(react@19.2.4))(next@16.1.6(@opentelemetry/api@1.9.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tailwindcss@4.2.1)
+        version: 0.2.111(patch_hash=45f9259524be9b0ff6d112a2008d23303337383a54f91ba065496f56224e1586)(@farming-labs/docs@0.2.111(patch_hash=ca1eb4969b3befb249f36273fc6fab2ffef1fbdd4c04e32853c3c18be1b96a92)(react@19.2.4))(@mdx-js/mdx@3.1.1)(@tailwindcss/oxide@4.2.1)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/mdx@2.0.13)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(lucide-react@0.564.0(react@19.2.4))(next@16.1.6(@opentelemetry/api@1.9.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tailwindcss@4.2.1)
       '@hugeicons/core-free-icons':
         specifier: ^4.3.5
         version: 4.3.5
@@ -1507,12 +1509,14 @@ packages:
   '@opentelemetry/sdk-trace-base@2.1.0':
     resolution: {integrity: sha512-uTX9FBlVQm4S2gVQO1sb5qyBLq/FPjbp+tmGoxu4tIgtYGmBYB44+KX/725RFDe30yBSaA9Ml9fqphe1hbUyLQ==}
     engines: {node: ^18.19.0 || >=20.6.0}
+    deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
 
   '@opentelemetry/sdk-trace-base@2.10.0':
     resolution: {integrity: sha512-GuYQQT7QD2EeO8lcZLRQzcbOyhqAzL+6WWTKTU9mSUBYBazkEDl+VrQcXQhbB08OWM9anD1aHleVadzulpOaUQ==}
     engines: {node: ^18.19.0 || >=20.6.0}
+    deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
 
@@ -2078,6 +2082,9 @@ packages:
   '@smithy/core@3.35.2':
     resolution: {integrity: sha512-ejTukBuP/Pg3t9N8Ux+0zKsXeHWm7p6W3HbXFOyltKasSxZwCFmvTut7kBdZSCF3m9y1bXXyVu6p2xuMFcsTyQ==}
     engines: {node: '>=18.0.0'}
+    deprecated: |-
+      Deprecated due to a bug in custom logger data redaction. Upgrade to the latest version. If you used a custom logger with this
+        version, review your logs and rotate any credentials or other secrets. See https://github.com/aws/aws-sdk-js-v3/issues/8393.
 
   '@smithy/credential-provider-imds@4.5.2':
     resolution: {integrity: sha512-A9uSdn72ozbRUSit0eib0TW7nXuNPlaeM0zcGkJ+nE6tFcSDbnmtwoxbTCFBukVQcszDAyvsd7+rTduPTXpygg==}
@@ -3075,6 +3082,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   gopd@1.2.0:
     resolution: {integrity: sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==}
@@ -5202,11 +5210,11 @@ snapshots:
       - react-native-b4a
       - supports-color
 
-  '@farming-labs/next@0.2.111(8d687087a1f7289a53c9c90edbccf3fb)':
+  '@farming-labs/next@0.2.111(patch_hash=7fc3914b39239c1b1c09a21ec8859537a0a32784fc152d741c4aa3176f242adb)(0adb75d5b2eb3ccad85fd0cbdc00d244)':
     dependencies:
       '@babel/parser': 7.29.7
       '@farming-labs/docs': 0.2.111(patch_hash=ca1eb4969b3befb249f36273fc6fab2ffef1fbdd4c04e32853c3c18be1b96a92)(react@19.2.4)
-      '@farming-labs/theme': 0.2.111(@farming-labs/docs@0.2.111(patch_hash=ca1eb4969b3befb249f36273fc6fab2ffef1fbdd4c04e32853c3c18be1b96a92)(react@19.2.4))(@mdx-js/mdx@3.1.1)(@tailwindcss/oxide@4.2.1)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/mdx@2.0.13)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(lucide-react@0.564.0(react@19.2.4))(next@16.1.6(@opentelemetry/api@1.9.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tailwindcss@4.2.1)
+      '@farming-labs/theme': 0.2.111(patch_hash=45f9259524be9b0ff6d112a2008d23303337383a54f91ba065496f56224e1586)(@farming-labs/docs@0.2.111(patch_hash=ca1eb4969b3befb249f36273fc6fab2ffef1fbdd4c04e32853c3c18be1b96a92)(react@19.2.4))(@mdx-js/mdx@3.1.1)(@tailwindcss/oxide@4.2.1)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/mdx@2.0.13)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(lucide-react@0.564.0(react@19.2.4))(next@16.1.6(@opentelemetry/api@1.9.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tailwindcss@4.2.1)
       '@mdx-js/loader': 3.1.1
       '@mdx-js/react': 3.1.1(@types/react@19.2.14)(react@19.2.4)
       '@next/mdx': 16.3.2(@mdx-js/loader@3.1.1)(@mdx-js/react@3.1.1(@types/react@19.2.14)(react@19.2.4))
@@ -5249,7 +5257,7 @@ snapshots:
       - waku
       - webpack
 
-  '@farming-labs/theme@0.2.111(@farming-labs/docs@0.2.111(patch_hash=ca1eb4969b3befb249f36273fc6fab2ffef1fbdd4c04e32853c3c18be1b96a92)(react@19.2.4))(@mdx-js/mdx@3.1.1)(@tailwindcss/oxide@4.2.1)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/mdx@2.0.13)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(lucide-react@0.564.0(react@19.2.4))(next@16.1.6(@opentelemetry/api@1.9.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tailwindcss@4.2.1)':
+  '@farming-labs/theme@0.2.111(patch_hash=45f9259524be9b0ff6d112a2008d23303337383a54f91ba065496f56224e1586)(@farming-labs/docs@0.2.111(patch_hash=ca1eb4969b3befb249f36273fc6fab2ffef1fbdd4c04e32853c3c18be1b96a92)(react@19.2.4))(@mdx-js/mdx@3.1.1)(@tailwindcss/oxide@4.2.1)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/mdx@2.0.13)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(lucide-react@0.564.0(react@19.2.4))(next@16.1.6(@opentelemetry/api@1.9.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tailwindcss@4.2.1)':
     dependencies:
       '@farming-labs/docs': 0.2.111(patch_hash=ca1eb4969b3befb249f36273fc6fab2ffef1fbdd4c04e32853c3c18be1b96a92)(react@19.2.4)
       fumadocs-core: 16.7.16(@mdx-js/mdx@3.1.1)(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.2.14)(lucide-react@0.564.0(react@19.2.4))(next@16.1.6(@opentelemetry/api@1.9.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(zod@4.4.3)

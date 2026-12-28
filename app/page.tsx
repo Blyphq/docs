@@ -1,3 +1,4 @@
+import { SiteIdentity } from "@/app/components/seo/structured-data";
 import type { Metadata } from "next";
 import { BlypLandingPage } from "@/app/components/home/blyp-landing-page";
 
@@ -16,5 +17,5 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <BlypLandingPage />;
+  return <><SiteIdentity /><BlypLandingPage /></>;
 }

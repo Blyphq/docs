@@ -1,0 +1,40 @@
+diff --git a/dist/changelog.mjs b/dist/changelog.mjs
+--- a/dist/changelog.mjs
++++ b/dist/changelog.mjs
+@@ -240,35 +240,7 @@
+ 								})]
+ 							}),
+ 							/* @__PURE__ */ jsxs("div", {
+-								className: "fd-changelog-mobile-content",
+-								children: [/* @__PURE__ */ jsxs("header", {
+-									className: "flex flex-col gap-2",
+-									children: [
+-										/* @__PURE__ */ jsx("h1", {
+-											className: "m-0 text-balance text-2xl font-semibold leading-snug tracking-tight text-fd-foreground md:text-3xl",
+-											children: props.entry.title
+-										}),
+-										/* @__PURE__ */ jsx(MetaRow, {
+-											entry: props.entry,
+-											includeVersion: false
+-										}),
+-										props.entry.description ? /* @__PURE__ */ jsx("p", {
+-											className: "m-0 max-w-2xl text-sm leading-relaxed text-fd-muted-foreground",
+-											children: props.entry.description
+-										}) : null
+-									]
+-								}), /* @__PURE__ */ jsxs("article", {
+-									className: `${contentClassName} mt-6`,
+-									children: [props.entry.image ? /* @__PURE__ */ jsx("p", { children: /* @__PURE__ */ jsx("img", {
+-										src: props.entry.image,
+-										alt: `${props.entry.title} preview`,
+-										loading: "lazy",
+-										decoding: "async"
+-									}) }) : null, /* @__PURE__ */ jsx(Content, {})]
+-								})]
+-							}),
+-							/* @__PURE__ */ jsxs("div", {
+-								className: "fd-changelog-desktop-grid",
++								className: "fd-changelog-desktop-grid blyp-changelog-entry",
+ 								children: [
+ 									/* @__PURE__ */ jsx("div", {
+ 										className: "flex items-start justify-end pt-0.5",

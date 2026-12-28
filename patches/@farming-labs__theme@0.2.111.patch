@@ -1,0 +1,105 @@
+diff --git a/dist/docs-api.mjs b/dist/docs-api.mjs
+--- a/dist/docs-api.mjs
++++ b/dist/docs-api.mjs
+@@ -1026,7 +1026,7 @@
+ 		if (pageSource) try {
+ 			const raw = fs.readFileSync(pageSource, "utf-8");
+ 			const { data } = matter(raw);
+-			if (resolvePageSidebarFolderIndexBehavior(data.sidebar) === "hidden" && hasVisibleDescendantDocsSearchPage(dir)) {} else {
++			if (data.draft === true || resolvePageSidebarFolderIndexBehavior(data.sidebar) === "hidden" && hasVisibleDescendantDocsSearchPage(dir)) {} else {
+ 				const title = data.title || slugParts[slugParts.length - 1]?.replace(/-/g, " ") || "Documentation";
+ 				const description = data.description;
+ 				const framework = typeof data.framework === "string" ? data.framework : void 0;
+@@ -2753,6 +2753,7 @@
+ 			const changelogPages = ctx.changelogDirs.flatMap((dir) => scanChangelogDir(dir, ctx.entryPath, changelogConfig.path, ctx.locale, ctx.publicPath));
+ 			next = [...next, ...changelogPages];
+ 		}
++		if (options?.sitemap?.pageInfo) next = next.map(options.sitemap?.pageInfo.dated);
+ 		indexesByLocale.set(key, next);
+ 		return next;
+ 	}
+@@ -2775,7 +2776,8 @@
+ 		const relativeSlug = normalizedRequest === normalizedEntry ? "" : normalizedRequest.slice(normalizedEntry.length).replace(/^\/+/, "");
+ 		for (const docsDir of ctx.docsDirs) if (isHiddenFolderIndexPageDir(relativeSlug ? path.join(docsDir, ...relativeSlug.split("/")) : docsDir)) return null;
+ 		for (const source of getMarkdownSources(ctx)) {
+-			const page = findDocsMcpPage(ctx.entryPath, await source.getPages(), requestedPath);
++			const found = findDocsMcpPage(ctx.entryPath, await source.getPages(), requestedPath);
++			const page = found && options?.sitemap?.pageInfo ? options.sitemap?.pageInfo.dated(found) : found;
+ 			if (page) return {
+ 				document: renderMarkdownDocument(withPublicDocsUrl(page, ctx), {
+ 					llmsEnabled: llmsConfig.enabled,
+@@ -3106,8 +3108,8 @@
+ 				entry,
+ 				siteTitle: llmsConfig.siteTitle ?? "Documentation",
+ 				baseUrl: llmsConfig.baseUrl ?? url.origin,
+-				pages: getIndexes(ctx),
+-				manifest: readDocsSitemapManifest(root, sitemapConfig)
++				pages: options?.sitemap?.pageInfo ? options.sitemap?.pageInfo.sitemapPages(getIndexes(ctx), request) : getIndexes(ctx),
++				manifest: options?.sitemap?.pageInfo ? null : readDocsSitemapManifest(root, sitemapConfig)
+ 			});
+ 			if (sitemapResponse) return sitemapResponse;
+ 			const markdownRequest = resolveMarkdownRequest(entry, url, request) ?? resolvePublicMarkdownRequest(entry, docsPath, url, request);
+@@ -3465,6 +3467,10 @@
+ 			}), ...configured];
+ 		}
+ 	};
++	if (options.sitemap?.pageInfo) {
++		const getPages = source.getPages.bind(source);
++		source.getPages = async () => (await getPages()).map(options.sitemap?.pageInfo.dated);
++	}
+ 	const mcpApiReference = resolveApiReferenceConfig(options.apiReference).mcp;
+ 	const handlers = createDocsMcpHttpHandler({
+ 		source,
+diff --git a/dist/docs-layout.mjs b/dist/docs-layout.mjs
+--- a/dist/docs-layout.mjs
++++ b/dist/docs-layout.mjs
+@@ -203,7 +203,7 @@
+ 		const data = readFrontmatter(path.join(docsDir, "page.mdx"));
+ 		if (data.hidden !== true) rootChildren.push({
+ 			type: "page",
+-			name: data.title ?? "Documentation",
++			name: config.sitemap?.pageInfo?.labels[publicDocsRoute(ctx)] ?? data.title ?? "Documentation",
+ 			url: publicDocsRoute(ctx),
+ 			icon: resolveIcon(data.icon, icons)
+ 		});
+@@ -218,7 +218,7 @@
+ 		const slug = [...baseSlug, name];
+ 		const url = publicDocsRoute(ctx, slug);
+ 		const icon = resolveIcon(data.icon, icons);
+-		const displayName = data.title ?? name.replace(/-/g, " ");
++		const displayName = config.sitemap?.pageInfo?.labels[url] ?? data.title ?? name.replace(/-/g, " ");
+ 		const folderName = resolveSidebarFolderName(config.theme?.name, name, displayName);
+ 		const hasChildren = hasChildPages(full, excludedDirs);
+ 		if (data.hidden === true) {
+@@ -369,7 +369,8 @@
+ 		const pagePath = path.join(dir, "page.mdx");
+ 		if (fs.existsSync(pagePath)) {
+ 			const url = publicDocsRoute(ctx, slugParts);
+-			map[url] = formatDate(fs.statSync(pagePath).mtime);
++			const modified = config.sitemap?.pageInfo ? config.sitemap?.pageInfo.dates[url] : fs.statSync(pagePath).mtime;
++			if (modified) map[url] = formatDate(new Date(modified));
+ 		}
+ 		for (const name of fs.readdirSync(dir)) {
+ 			const full = path.join(dir, name);
+@@ -479,9 +480,10 @@
+ 				url: withLangInUrl(route, ctx.locale),
+ 				baseUrl,
+ 				entry: ctx.entryPath,
+-				dateModified: stat.mtime.toISOString(),
++				dateModified: config.sitemap?.pageInfo ? config.sitemap?.pageInfo.dates[route] : stat.mtime.toISOString(),
+ 				agent: normalizePageAgentFrontmatter(data.agent)
+ 			});
++			if (config.sitemap?.pageInfo) map[route] = config.sitemap?.pageInfo.schema(route, map[route]);
+ 		}
+ 		for (const name of fs.readdirSync(dir)) {
+ 			const full = path.join(dir, name);
+@@ -841,8 +842,7 @@
+ 						feedbackEnabled: aiFeedbackEnabled
+ 					})
+ 				}),
+-				/* @__PURE__ */ jsx(Suspense, {
+-					fallback: children,
++				/* @__PURE__ */ jsx("div", { style: { display: "contents" },
+ 					children: /* @__PURE__ */ jsx(DocsPageClient, {
+ 						tocEnabled,
+ 						tocStyle,

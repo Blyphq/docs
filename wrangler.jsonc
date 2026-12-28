@@ -8,6 +8,7 @@
     "global_fetch_strictly_public"
   ],
   "workers_dev": true,
+  "dev": { "host": "www.blyp.dev" },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
