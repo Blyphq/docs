@@ -1,0 +1,57 @@
+---
+title: "Best Logging Libraries for Node.js and Bun"
+description: "Run the same logging example on Node.js and Bun, choose a destination and check request fields, rotation and serverless delivery."
+order: 3
+related: [/docs/file-logging, /docs/integrations/hyperjs, /docs/working-with-blyp/production]
+---
+
+# Best logging libraries for Node.js and Bun
+
+For a service that moves between Node.js and Bun, try [LogTape](https://logtape.org/) for application-controlled sinks or [Blyp](https://github.com/Blyphq/blyp) for request logging and Studio. If your platform already reads JSON from stdout, include [Pino](https://github.com/pinojs/pino) in the trial. A successful import alone tells you little about what survives a restart.
+
+**Blyp project · Verified December 28, 2026** · Core 0.1.42, Node.js 24.18.0 and Bun 1.4.5.
+
+## Does the same request produce the same fields?
+
+Install `npm install @blyp/core@0.1.42`. Save this as `lookup.mjs`. It uses a synthetic Web Request and never contacts the example host.
+
+```js
+import { createStructuredLog, logger } from "@blyp/core"
+
+const request = new Request("https://shop.example/orders/42?view=summary")
+const event = createStructuredLog("order.lookup", {
+  method: request.method,
+  path: new URL(request.url).pathname,
+  runtime: typeof Bun === "undefined" ? "node" : "bun"
+})
+event.info("cache miss")
+event.emit({ status: 200, message: "order found" })
+await logger.flush()
+```
+
+```sh
+node lookup.mjs
+bun lookup.mjs
+tail -n 2 logs/log.ndjson
+```
+
+Compare `method`, `path`, `runtime` and `status`. Both records should have `GET`, `/orders/42` and `200`. Only the runtime label is intentionally different. Timestamps and durations can vary. The code extracts the pathname so query parameters never enter the event.
+
+## Which adapter should handle real HTTP traffic?
+
+- **Node.js** — Register [Express middleware](/docs/integrations/express) before routes or the [Fastify plugin](/docs/integrations/fastify) before handlers. Check that failures reach your error hook.
+- **Bun** — [HyperJS](/docs/integrations/hyperjs) exposes `ctx.blypLog` while [Elysia](/docs/integrations/elysia) exposes `ctx.log`. A Hyper project supplies its own generated module. The Hyper trace explorer needs Bun 1.5 or later.
+- **Either runtime** — [Hono middleware](/docs/integrations/hono) uses `context.get("blypLog")`. Start with one request and match the response trace header with the log file.
+
+## Where should the records go?
+
+| Environment | First choice | Failure to check |
+| --- | --- | --- |
+| Laptop | [Studio](/docs/cli) over local NDJSON | Starting the viewer in the wrong project |
+| Persistent host | [Rotating files](/docs/file-logging) with a bounded archive | A full volume or a log shipper that misses rotation |
+| Managed container | Captured stdout or [a connector](/docs/connectors) | Sending every event twice |
+| Short-lived handler | Remote destination with an awaited flush | Work left pending when the invocation ends |
+
+On a persistent host, check file permissions, trigger rotation with synthetic data and inspect both the active stream and archive. In a serverless function, include the flush time in your timeout budget. An edge isolate needs its own adapter, such as [Cloudflare Workers](/docs/integrations/workers).
+
+[Review production delivery](/docs/working-with-blyp/production), [compare the libraries](/docs/guides/javascript-typescript-logging-libraries) or [install Blyp](/docs/installation).

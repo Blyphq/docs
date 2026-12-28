@@ -101,6 +101,11 @@ export default defineDocs({
         match: ["/docs", "/docs/installation", "/docs/basic-usage", "/docs/configuration", "/docs/cli"],
       },
       {
+        title: "Logging guides",
+        description: "Evaluate JavaScript and TypeScript loggers, compare tools and trace requests.",
+        match: ["/docs/guides", "/docs/guides/**", "/docs/structured-logs"],
+      },
+      {
         title: "Integrations",
         description: "Framework, browser, mobile, and runtime adapters.",
         match: "/docs/integrations/**",

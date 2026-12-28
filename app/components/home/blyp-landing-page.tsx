@@ -1,5 +1,6 @@
 "use client";
 
+import { LoggingGuides } from "./logging-guides";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -113,6 +114,7 @@ function LandingContent() {
                     <Link href="/docs/installation" data-cta="hero" className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary-hover">
                       Get started <ArrowRight className="size-4" aria-hidden />
                     </Link>
+                    <Link href="/docs/guides" className="text-sm font-medium underline underline-offset-4 hover:text-primary">Explore logging guides</Link>
                   </div>
                   <PackageManagerSelector />
                 </div>
@@ -177,6 +179,7 @@ function LandingContent() {
 
           <FeatureBento />
           <HowItWorks />
+          <LoggingGuides />
           <Faq />
           <ClosingCta />
         </main>

@@ -9,6 +9,10 @@ order: 10
 
 Blyp writes structured NDJSON logs to disk and rotates them automatically.
 
+## Can I use a local log viewer?
+
+Yes. From the directory holding `logs/`, [open Studio](/docs/cli) and search for an order ID. To check the same value from the shell run `grep 'ord_42' logs/log.ndjson`. For ephemeral hosts see [Node.js and Bun deployment choices](/docs/guides/nodejs-bun-logging).
+
 ## Active files
 
 - `logs/log.ndjson`: active combined stream

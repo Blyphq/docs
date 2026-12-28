@@ -30,6 +30,10 @@ transports that lack a direct connector.
 
 If your current setup centers on `winston.createLogger(...)`, custom transports, and formatter pipelines, Blyp gives you a simpler model: structured logs by default, first-party request logging for frameworks, built-in file logging and rotation, and connector delivery without transport object sprawl.
 
+## Check parity on one route
+
+Compare [a successful order and a decline](/docs/guides/pino-vs-winston-vs-blyp), then use the [installation guide](/docs/installation) and your [framework adapter](/docs/integrations). Match destination, severity and redacted fields in [configuration](/docs/configuration) before removing your old logger. Keep a rollback path until representative events reach every destination.
+
 ## Why Blyp can be better than Winston
 
 - Winston is flexible, but that flexibility usually turns into formatter chains, transport setup, and app-specific conventions that teams have to maintain themselves.

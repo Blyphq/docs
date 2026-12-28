@@ -32,6 +32,7 @@ const columns = [
     title: "Start",
     links: [
       { href: "/docs", label: "Overview" },
+      { href: "/docs/guides", label: "Logging guides" },
       { href: "/docs/installation", label: "Installation" },
       { href: "/docs/basic-usage", label: "Basic usage" },
       { href: "/docs/configuration", label: "Configuration" },
