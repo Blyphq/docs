@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: ["@blyp/core", "@opentelemetry/sdk-logs"] }
   prerequisites: [An OTLP HTTP logs endpoint and required authentication headers are available.]
   files: [blyp.config.ts, .env]
-  commands: ["pnpm add @blyp/core @opentelemetry/api-logs @opentelemetry/exporter-logs-otlp-http @opentelemetry/resources @opentelemetry/sdk-logs"]
+  commands: ["pnpm add @blyp/core@latest @opentelemetry/api-logs @opentelemetry/exporter-logs-otlp-http @opentelemetry/resources @opentelemetry/sdk-logs"]
   sideEffects: [Selected logs are exported to external collectors.]
   verification: [Emit and flush a unique record, then query the configured OTLP backend for it.]
   rollback: [Set connectors.otlp to false or remove the affected named target.]

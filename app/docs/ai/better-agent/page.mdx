@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: ["@blyp/core", "@better-agent/core"] }
   prerequisites: [A Better Agent runtime can complete a run before instrumentation.]
   files: [blyp.config.ts, src/agents/index.ts]
-  commands: ["pnpm add @blyp/core @better-agent/core"]
+  commands: ["pnpm add @blyp/core@latest @better-agent/core"]
   sideEffects: [Opt-in capture can retain agent inputs, outputs, reasoning, or tool payloads.]
   verification: [Complete a multi-step run and confirm Blyp emits one aggregated ai_trace.]
   rollback: [Remove blypPlugin or the manual tracker and restore the original run path.]
@@ -42,7 +42,7 @@ Better Agent runs can span multiple model calls and tool steps. Blyp aggregates 
 Install Blyp and Better Agent in the app that runs the traced Better Agent runtime:
 
 ```bash
-bun add @blyp/core @better-agent/core
+bun add @blyp/core@latest @better-agent/core
 ```
 
 Better Agent support lives in the `@blyp/core/ai/better-agent` entrypoint.

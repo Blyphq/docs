@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: ["@blyp/core", "posthog-node"] }
   prerequisites: [A PostHog project key and host are available.]
   files: [blyp.config.ts, .env]
-  commands: ["pnpm add @blyp/core posthog-node @opentelemetry/api-logs @opentelemetry/exporter-logs-otlp-http @opentelemetry/resources @opentelemetry/sdk-logs"]
+  commands: ["pnpm add @blyp/core@latest posthog-node @opentelemetry/api-logs @opentelemetry/exporter-logs-otlp-http @opentelemetry/resources @opentelemetry/sdk-logs"]
   sideEffects: [Logs and selected exception metadata leave the application for PostHog.]
   verification: [Emit a unique log, flush Blyp, and find it in the configured PostHog project.]
   rollback: [Set connectors.posthog to false and remove unused peers.]

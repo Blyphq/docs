@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: ["@blyp/core", "openai"] }
   prerequisites: [The OpenAI-compatible client and its base URL or API key already work.]
   files: [blyp.config.ts, src/lib/openai.ts]
-  commands: ["pnpm add @blyp/core openai"]
+  commands: ["pnpm add @blyp/core@latest openai"]
   sideEffects: [Opt-in content capture can persist prompts, outputs, reasoning, and tool payloads.]
   verification: [Call responses.create or chat.completions.create and confirm one ai_trace record.]
   rollback: [Restore the original unwrapped OpenAI client.]

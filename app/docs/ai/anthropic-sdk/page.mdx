@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: ["@blyp/core", "@anthropic-ai/sdk"] }
   prerequisites: [An Anthropic client and API key already work without Blyp.]
   files: [blyp.config.ts, src/lib/anthropic.ts]
-  commands: ["pnpm add @blyp/core @anthropic-ai/sdk"]
+  commands: ["pnpm add @blyp/core@latest @anthropic-ai/sdk"]
   sideEffects: [Configured capture fields may persist model input or output content.]
   verification: [Run one messages.create call and confirm a single ai_trace record is emitted.]
   rollback: [Use the original Anthropic client instead of the wrapped client.]

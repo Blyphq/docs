@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: ["@blyp/core", "@workos-inc/node"] }
   prerequisites: [WorkOS sessions and the cookie password already work in the application.]
   files: [blyp.config.ts, src/lib/workos.ts]
-  commands: ["pnpm add @blyp/core @workos-inc/node"]
+  commands: ["pnpm add @blyp/core@latest @workos-inc/node"]
   sideEffects: [Selected roles, permissions, and entitlements can be attached to log records.]
   verification: [Send an authenticated request and confirm the record contains the expected userId and organization context.]
   rollback: [Remove auth.workos from the framework logger configuration.]

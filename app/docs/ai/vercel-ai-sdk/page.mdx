@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: ["@blyp/core", "ai"] }
   prerequisites: [A Vercel AI SDK model can complete a request without Blyp.]
   files: [blyp.config.ts, src/lib/ai.ts]
-  commands: ["pnpm add @blyp/core ai"]
+  commands: ["pnpm add @blyp/core@latest ai"]
   sideEffects: [Configured capture can persist prompts, outputs, or tool payloads.]
   verification: [Run generateText or consume a complete stream and confirm one ai_trace record.]
   rollback: [Pass the original model directly to the AI SDK call.]

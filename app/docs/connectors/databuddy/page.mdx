@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: ["@blyp/core", "@databuddy/sdk"] }
   prerequisites: [A Databuddy API key and project are available.]
   files: [blyp.config.ts, .env]
-  commands: ["pnpm add @blyp/core @databuddy/sdk"]
+  commands: ["pnpm add @blyp/core@latest @databuddy/sdk"]
   sideEffects: [Logs and handled errors leave the application for Databuddy.]
   verification: [Emit and flush a test record, then locate its event in Databuddy.]
   rollback: [Set connectors.databuddy to false and remove the provider peer if unused.]

@@ -10,7 +10,7 @@ agent:
   appliesTo: { package: "@blyp/core" }
   prerequisites: [Choose the target runtime and package manager before installing optional peers.]
   files: [package.json, pnpm-lock.yaml, bun.lock]
-  commands: ["pnpm add @blyp/core"]
+  commands: ["pnpm add @blyp/core@latest"]
   sideEffects: [The package manager updates the dependency manifest and lockfile.]
   verification: [Import the selected public entrypoint and run the application's type-check or build.]
   rollback: [Remove @blyp/core and any optional peers added only for this integration.]
@@ -31,20 +31,20 @@ Subpath errors usually mean an outdated core package or a missing optional peer.
 
 ## Package managers
 
-Install the npm package `@blyp/core`. The source repository remains `Blyphq/blyp`.
+Use `@latest` to install or upgrade to the release tagged `latest` on npm. Keep using `@blyp/core` in your imports.
 
 ```bash
 # Bun (recommended)
-bun add @blyp/core
+bun add @blyp/core@latest
 
 # npm
-npm install @blyp/core
+npm install @blyp/core@latest
 
 # pnpm
-pnpm add @blyp/core
+pnpm add @blyp/core@latest
 
 # yarn
-yarn add @blyp/core
+yarn add @blyp/core@latest
 ```
 
 ## Connect to Blyp Cloud
@@ -57,7 +57,7 @@ Keep this secret out of browser code, shell history, and source control.
 From your Node.js or Bun application root, replace `blyp_proj_example` with the project key and run
 
 ```sh
-npm install @blyp/core
+npm install @blyp/core@latest
 npx @blyp/cli cloud init blyp_proj_example
 npx @blyp/cli cloud test
 ```
