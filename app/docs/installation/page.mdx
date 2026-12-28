@@ -55,6 +55,10 @@ From the project root, run `node --input-type=module -e 'import {logger} from "@
 
 ## Connect to Blyp Cloud
 
+Run `npx @blyp/cli@latest setup --cloud` in a server package and approve your terminal in the browser. [Follow the CLI setup guide](/docs/cli#connect-an-application-to-blyp-cloud) for project selection, automatic instrumentation and non-interactive use with coding agents.
+
+### Manual configuration
+
 Create a project in [Blyp Cloud](https://cloud.blyp.dev) and copy its project key from Settings.
 Create an [account API key](https://cloud.blyp.dev/account/api-keys) as a member of that project.
 Set `BLYP_CLOUD_API_KEY` in your server environment and export it in the terminal running the CLI.
