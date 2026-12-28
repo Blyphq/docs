@@ -231,6 +231,7 @@ export default defineDocs({
     express: logoIcon("/logos/express.svg", "Express"),
     fastify: logoIcon("/logos/fastify-icon.svg", "Fastify"),
     hono: logoIcon("/logos/hono.svg", "Hono"),
+    hyperjs: logoIcon("/logos/hyper.svg", "Hyper", "object-contain"),
     nestjs: logoIcon("/logos/nestjs.svg", "NestJS"),
     nextjs: logoIcon("/logos/nextjs-icon.svg", "Next.js"),
     farm: logoIcon(
