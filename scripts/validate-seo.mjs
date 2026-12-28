@@ -29,13 +29,28 @@ check(paths.size === urls.length, "Duplicate sitemap URL");
 for (const path of ["/", "/docs", "/docs/changelog", "/docs/integrations/hyperjs", ...guides]) {
   check(paths.has(path), "Missing " + path);
 }
-const indexes = await Promise.all(["/sitemap.md", "/docs/sitemap.md", "/.well-known/sitemap.md", "/llms.txt", "/llms-full.txt"].map(async path => [path, await read(path)]));
+const indexes = await Promise.all(["/sitemap.md", "/docs/sitemap.md", "/.well-known/sitemap.md", "/llms.txt", "/llms-full.txt", "/docs/guides/llms.txt"].map(async path => [path, await read(path)]));
 for (const [route, body] of indexes) {
   for (const path of guides) {
     if (route === "/llms.txt" && path !== "/docs/guides") continue;
     check(body.includes(path), route + " lacks " + path);
   }
 }
+const navigation = await fetch(base + "/mcp", {
+  method: "POST",
+  headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+  body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_navigation", arguments: {} } }),
+  signal: AbortSignal.timeout(30000),
+});
+const nav = await navigation.text();
+for (const path of [...guides, "/docs/integrations/hyperjs"]) {
+  check(navigation.ok && nav.includes(path), "Missing from MCP " + path);
+}
+for (const [query, path] of [["HyperJS", "/docs/guides/hyperjs-logging"], ["Pino", "/docs/guides/pino-vs-winston-vs-blyp"]]) {
+  const results = JSON.parse(await read("/api/search?query=" + query));
+  check(results.some(hit => hit.url.split("#")[0] === path), "Missing search result " + path);
+}
+
 const queue = [...urls];
 async function inspect() {
   while (queue.length) {
@@ -53,6 +68,13 @@ async function inspect() {
     const data = Array.from(html.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs), m => JSON.parse(m[1]));
     if (path === "/") check(data.some(item => item["@graph"]?.some(node => node["@type"] === "SoftwareSourceCode")), "Core schema missing");
     if (path.startsWith("/docs/guides/")) check(data.length === 1 && data[0]["@type"] === "Article" && data[0].url === url.href, "Guide schema " + path);
+    if (path === "/") {
+      check((html.match(/<details[^>]*blyp-faq/g) ?? []).length === 14, "Missing FAQ answers");
+      check(html.includes("Open-source logging for JavaScript and TypeScript"), "Missing hero");
+    }
+    if (guides.includes(path) || path === "/docs/integrations/hyperjs") {
+      check(data.some(item => item.breadcrumb?.["@type"] === "BreadcrumbList"), "Breadcrumbs " + path);
+    }
     for (const match of html.matchAll(/<a\s[^>]*?href="([^"]+)"/gi)) {
       const target = new URL(match[1], url);
       if (target.origin !== origin) continue;

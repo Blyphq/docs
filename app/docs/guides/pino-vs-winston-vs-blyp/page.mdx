@@ -15,7 +15,7 @@ Pick [Pino](https://github.com/pinojs/pino) for direct JSON logging, [Winston](h
 
 | Task | Pino 9.14.0 | Winston 3.19.0 | Blyp Core 0.1.42 |
 | --- | --- | --- | --- |
-| Install individually with npm | `npm i pino@9.14.0` | `npm i winston@3.19.0` | `npm i @blyp/core@0.1.42` |
+| Install individually with npm | `npm i pino@9.14.0` | `npm i winston@3.19.0` | `npm i @blyp/core@latest` |
 | Log one event | `log.info(fields, message)` | `log.info(message, fields)` | `logger.info(message, fields)` |
 | Attach request context | Bind fields with `child()` | Use `child()` or default metadata | Use the request logger from a [framework adapter](/docs/integrations) |
 | Record an exception | Pass an `err` object and choose a level | Configure error formatting, including stack if required | Use the [error helpers](/docs/errors) and verify the emitted record |
@@ -38,11 +38,11 @@ We deliberately compared three ways of recording an outcome. You can set levels 
 
 ## Run the comparison locally
 
-We used Node.js 24.18.0 and Bun 1.4.5 on macOS on December 28, 2026. In an empty directory, [install the packages](/docs/installation) at the tested versions below.
+We used Node.js 24.18.0 and Bun 1.4.5 on macOS on December 28, 2026. In an empty directory, [install the packages](/docs/installation) with the command below. For an exact replay, use the Core version in the comparison table in place of the latest tag.
 
 ```sh
 npm init -y
-npm install @blyp/core@0.1.42 pino@9.14.0 winston@3.19.0
+npm install @blyp/core@latest pino@9.14.0 winston@3.19.0
 ```
 
 Save this as `checkout.mjs`. It uses synthetic orders and makes no payment requests.

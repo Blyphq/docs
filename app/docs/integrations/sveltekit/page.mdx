@@ -7,6 +7,14 @@ order: 11
 
 # SvelteKit
 
+**How do I log a SvelteKit endpoint?**
+
+Export the Blyp handle hook from `src/hooks.server.ts`. Read the scoped logger from `event.locals` in your server endpoint.
+
+In an existing project, run `npm install @blyp/core@latest` or see [installation options](/docs/installation).
+
+## Minimal setup
+
 Import from `@blyp/core/sveltekit`.
 
 ```ts
@@ -19,11 +27,27 @@ const svelteLogger = createLogger({
 export const handle = svelteLogger.handle;
 ```
 
-Inside the request lifecycle, Blyp stores the logger on `event.locals.blypLog`.
+Inside the request lifecycle, Blyp stores the logger on `event.locals.blypLog`. Extend the existing `App.Locals` in `src/app.d.ts` so server handlers can read it.
 
 ```ts
-// inside resolve(event)
-event.locals.blypLog?.info("sveltekit-route");
+import type { SvelteKitLocals } from "@blyp/core/sveltekit";
+declare global {
+  namespace App {
+    interface Locals extends SvelteKitLocals {}
+  }
+}
+```
+
+Add a GET endpoint to test the hook.
+
+```ts
+// src/routes/hello/+server.ts
+import type { RequestHandler } from "./$types";
+
+export const GET: RequestHandler = (event) => {
+  event.locals.blypLog?.info("sveltekit-route");
+  return Response.json({ ok: true });
+};
 ```
 
 ## Client ingestion route
@@ -39,25 +63,23 @@ export const POST = svelteLogger.clientLogHandler;
 
 Like the Next.js and TanStack adapters, SvelteKit validates that the mounted route path matches the configured ingestion path.
 
-## What auto-logged requests look like
+## Verify one request
 
-With automatic request logging enabled, Blyp emits terminal output like:
+Run the application locally and adjust the port to match its listener.
 
-```text
-[INFO]  GET  /health        200  2ms
-[INFO]  POST /checkout      200  143ms
-[INFO]  GET  /users/42      404  8ms
-[ERROR] POST /payments      500  1203ms
+```sh
+curl -i http://localhost:5173/hello
 ```
 
-Fields included automatically: method, path, status code, and duration.
+Expect HTTP 200. Look for `sveltekit-route` and a GET record for `/hello`. In [Studio](/docs/cli), open the project log directory and filter by the response’s `x-blyp-trace-id` to isolate that request.
 
-**In production (NDJSON):**
+## Common questions
 
-```json
-{"level":"info","time":1710000000000,"msg":"GET /health","type":"http_request","method":"GET","url":"/health","statusCode":200,"responseTime":2}
-{"level":"info","time":1710000000001,"msg":"POST /checkout","type":"http_request","method":"POST","url":"/checkout","statusCode":200,"responseTime":143}
-```
+**What if my application already exports a handle hook?** Compose hooks with SvelteKit’s `sequence` and run logging first. Keep failed responses at their original status so the hook observes the error. Prerendered pages may bypass the server.
+
+**How do I follow a failed request?** Use [request tracing](/docs/working-with-blyp/request-tracing) to correlate records. Group related decisions in a [structured event](/docs/structured-logs) and check [production delivery](/docs/working-with-blyp/production) before deploying.
+
+For a related workflow, see [Nuxt](/docs/integrations/nuxt) or [compare runtime options](/docs/guides/nodejs-bun-logging).
 
 ## Relevant types
 

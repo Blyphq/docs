@@ -7,6 +7,14 @@ order: 1
 
 # Elysia
 
+**How do I add an Elysia logger on Bun?**
+
+Install the Blyp plugin before your routes. Use the decorated `log` in the handler so the event follows the current request.
+
+In an existing project, run `bun add @blyp/core@latest` or see [installation options](/docs/installation).
+
+## Minimal setup
+
 Import from `@blyp/core/elysia`.
 
 ```ts
@@ -25,6 +33,8 @@ const app = new Elysia()
     log.info("elysia-route");
     return "ok";
   });
+
+app.listen(3000);
 ```
 
 ## How it works
@@ -35,25 +45,23 @@ const app = new Elysia()
 - failures emit `http_error`
 - when enabled, client logs are accepted on the configured ingestion path
 
-## What auto-logged requests look like
+## Verify one request
 
-With automatic request logging enabled, Blyp emits terminal output like:
+Run the application locally and adjust the port to match its listener.
 
-```text
-[INFO]  GET  /health        200  2ms
-[INFO]  POST /checkout      200  143ms
-[INFO]  GET  /users/42      404  8ms
-[ERROR] POST /payments      500  1203ms
+```sh
+curl -i http://localhost:3000/hello
 ```
 
-Fields included automatically: method, path, status code, and duration.
+Expect HTTP 200. Look for `elysia-route` and a GET record for `/hello`. In [Studio](/docs/cli), open the project log directory and filter by the response’s `x-blyp-trace-id` to isolate that request.
 
-**In production (NDJSON):**
+## Common questions
 
-```json
-{"level":"info","time":1710000000000,"msg":"GET /health","type":"http_request","method":"GET","url":"/health","statusCode":200,"responseTime":2}
-{"level":"info","time":1710000000001,"msg":"POST /checkout","type":"http_request","method":"POST","url":"/checkout","statusCode":200,"responseTime":143}
-```
+**Should I log every error twice?** No. A thrown error is handled by the plugin. Add a separate message only when it explains a business decision. Limit custom properties to safe fields and avoid raw request bodies.
+
+**How do I follow a failed request?** Use [request tracing](/docs/working-with-blyp/request-tracing) to correlate records. Group related decisions in a [structured event](/docs/structured-logs) and check [production delivery](/docs/working-with-blyp/production) before deploying.
+
+For a related workflow, see [HyperJS](/docs/integrations/hyperjs) or [compare runtime options](/docs/guides/nodejs-bun-logging).
 
 ## Relevant types
 

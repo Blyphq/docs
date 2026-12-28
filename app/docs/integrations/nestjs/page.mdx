@@ -7,6 +7,14 @@ order: 5
 
 # NestJS
 
+**How do I enable request logging in NestJS?**
+
+Initialize Blyp before Nest creates the application. Register `BlypModule` once so controller messages and the exception filter can share request context.
+
+In an existing project, run `npm install @blyp/core@latest` or see [installation options](/docs/installation).
+
+## Minimal setup
+
 Import from `@blyp/core/nestjs`.
 
 ## Required bootstrap order
@@ -52,27 +60,25 @@ await app.listen(3000);
 - registers a global exception filter
 - supports both Nest Express and Nest Fastify adapters
 
-If you call `BlypModule.forRoot()` before `createLogger(...)`, Blyp throws an initialization error during bootstrap.
+If you bootstrap Nest with the module before calling `createLogger(...)`, Blyp throws an initialization error during bootstrap.
 
-## What auto-logged requests look like
+## Verify one request
 
-With automatic request logging enabled, Blyp emits terminal output like:
+Run the application locally and adjust the port to match its listener.
 
-```text
-[INFO]  GET  /health        200  2ms
-[INFO]  POST /checkout      200  143ms
-[INFO]  GET  /users/42      404  8ms
-[ERROR] POST /payments      500  1203ms
+```sh
+curl -i http://localhost:3000/hello
 ```
 
-Fields included automatically: method, path, status code, and duration.
+Expect HTTP 200. Look for `nest-request` and `nest-route` and a GET record for `/hello`. In [Studio](/docs/cli), open the project log directory and filter by the response’s `x-blyp-trace-id` to isolate that request.
 
-**In production (NDJSON):**
+## Common questions
 
-```json
-{"level":"info","time":1710000000000,"msg":"GET /health","type":"http_request","method":"GET","url":"/health","statusCode":200,"responseTime":2}
-{"level":"info","time":1710000000001,"msg":"POST /checkout","type":"http_request","method":"POST","url":"/checkout","statusCode":200,"responseTime":143}
-```
+**Do I need to log every controller exception?** The module installs a global exception filter. Test a thrown HTTP exception before adding your own filter. Keep consistent error codes and return sanitized responses to clients.
+
+**How do I follow a failed request?** Use [request tracing](/docs/working-with-blyp/request-tracing) to correlate records. Group related decisions in a [structured event](/docs/structured-logs) and check [production delivery](/docs/working-with-blyp/production) before deploying.
+
+For a related workflow, see [Express](/docs/integrations/express) or [compare runtime options](/docs/guides/nodejs-bun-logging).
 
 ## Relevant types
 

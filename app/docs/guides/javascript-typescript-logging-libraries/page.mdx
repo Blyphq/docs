@@ -23,7 +23,7 @@ All seven expose JavaScript APIs and support structured data. These are document
 | [LogTape](https://github.com/dahlia/logtape) | Bundled declarations | Node.js, Bun, Deno, browsers and edge | [Hono and Fastify integrations](https://logtape.org/manual/integrations) |
 | [LogLayer](https://github.com/loglayer/loglayer) | Bundled declarations | Node.js, Bun, Deno and browsers, depending on transport | [Hono](https://loglayer.dev/integrations/hono.html) |
 | [tslog](https://github.com/fullstack-build/tslog) | Bundled declarations | Node.js, Bun, browsers and workers | Create a child logger in the handler |
-| [Bunyan](https://github.com/trentm/node-bunyan) | [Separate types](https://www.npmjs.com/package/@types/bunyan) | Node.js and documented browser bundling | Bind request fields with `child()` |
+| [Bunyan](https://github.com/trentm/node-bunyan) | [Separate types](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/bunyan) | Node.js and documented browser bundling | Bind request fields with `child()` |
 
 ## What will I see when debugging locally?
 
@@ -41,7 +41,7 @@ A server logger's file transport needs a writable filesystem. In the browser, ch
 
 ## Can I start with plain JavaScript?
 
-Yes. Run `npm install @blyp/core@0.1.42`. Save the following as `delivery.mjs` and run `node delivery.mjs`.
+Yes. Run `npm install @blyp/core@latest`. Save the following as `delivery.mjs` and run `node delivery.mjs`.
 
 ```js
 import { logger } from "@blyp/core"

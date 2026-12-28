@@ -24,7 +24,7 @@ const faqs = [
   ["Does Blyp support HyperJS?", "Yes. Register createLogger() from @blyp/core/hyperjs once on the root Hyper app on Bun. The plugin adds a request logger and trace ID to ctx.", "/docs/integrations/hyperjs", "Set up HyperJS logging"],
   ["Can I trace requests across my application?", "Supported server adapters return x-blyp-trace-id. Pass that ID to the browser logger to connect client and server events.", "/docs/working-with-blyp/request-tracing", "Follow a trace"],
   ["Can Blyp collect browser logs?", "Yes. The browser client forwards events to your server. Validate incoming requests and limit what you collect.", "/docs/integrations/client", "Connect the browser client"],
-  ["Where does Blyp store my logs?", "The default server destination writes rotating NDJSON files. You can configure a database, S3-compatible storage or forwarding without local files.", "/docs/file-logging", "Inspect the files"],
+  ["Where does Blyp store my logs?", "The default server destination writes rotating NDJSON files. You can configure a database or S3-compatible storage. Enabling forwarding alone does not disable local files.", "/docs/file-logging", "Inspect the files"],
 ];
 
 const columns = [

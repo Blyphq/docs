@@ -21,6 +21,10 @@ agent:
 
 # Expo
 
+**How do I collect Expo logs on my backend?**
+
+Create an Expo logger with a reachable absolute ingestion URL. Give each test event a unique field so you can distinguish local console output from a delivered record.
+
 <Agent>
 Install `expo-network`, configure an absolute ingestion URL reachable from the simulator or device,
 and test a unique record through the server handler. `localhost` points at the device itself in many
@@ -31,10 +35,12 @@ Expo is a mobile/client integration rather than a server adapter. Use it when yo
 
 ## Install
 
+See [package manager options](/docs/installation) for the Core install step.
+
 Install the package and the Expo network module:
 
 ```bash
-bun add @blyp/core@latest
+npm install @blyp/core@latest
 ```
 
 ```bash
@@ -177,6 +183,18 @@ Expo emits a client log payload with the same base structure as `@blyp/core/clie
 ```
 
 Child loggers share the same in-memory dispatcher and queue, so `.child()` keeps delivery behavior consistent across screens and features.
+
+## Verify one request
+
+Replace the sample endpoint with your running server. Trigger `logger.info("mounted", { screen: "home" })` from the app, then check for a POST to `/inngest`. A successful delivery contains a `client_log` event with the message `mounted` and runtime `expo`. Trigger the profile error separately and inspect the error level. Compare the delivery callback with the record in the receiving server’s [Studio](/docs/cli) file. A mobile event needs an explicit correlation field to associate it with a particular API call.
+
+## Common questions
+
+**Why does a log appear only on my phone?** Check network permission, the absolute URL and the delivery callbacks. Use HTTPS and validate client input on the server. Keep backend credentials out of the app bundle.
+
+**How do I follow a failed request?** Use [request tracing](/docs/working-with-blyp/request-tracing) to correlate records. Group related decisions in a [structured event](/docs/structured-logs) and check [production delivery](/docs/working-with-blyp/production) before deploying.
+
+For a related workflow, see [browser logging](/docs/integrations/client) or [compare runtime options](/docs/guides/nodejs-bun-logging).
 
 ## Relevant types
 

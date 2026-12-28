@@ -4,7 +4,7 @@ import { BlypLandingPage } from "@/app/components/home/blyp-landing-page";
 
 const title = "Blyp — Open-Source Logging for JavaScript & TypeScript";
 const description = "Open-source logging for JavaScript and TypeScript. Capture structured logs, trace requests and inspect errors locally with Blyp. Supports Node.js, Bun and modern frameworks.";
-const image = "/api/og?" + new URLSearchParams({ title: "Blyp", description: "Open-source logging for JavaScript and TypeScript" });
+const image = "/api/og?" + new URLSearchParams({ page: "home", title: "Blyp", description: "Open-source logging for JavaScript and TypeScript" });
 
 export const metadata: Metadata = {
   title: { absolute: title },

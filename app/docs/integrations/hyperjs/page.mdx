@@ -1,17 +1,23 @@
 ---
 title: "HyperJS Logging and Request Tracing on Bun"
-description: "Trace HyperJS requests on Bun, log errors and group handler events into a single Blyp record."
-icon: "code"
+description: "Add structured logging, request tracing, automatic error logging and local debugging to HyperJS applications using Blyp's open-source Bun plugin."
+icon: "hyperjs"
 order: 17
 ---
 
-# HyperJS
+# Logging and Request Tracing in HyperJS
+
+**How do I add logging to HyperJS?**
+
+Blyp provides a logging plugin for HyperJS applications running on Bun. Register the plugin on your root application to capture HTTP requests, trace individual responses, record errors and group handler events into structured logs.
 
 Use `@blyp/core/hyperjs` to follow a request from the response header to the logs your handler writes. The plugin runs on Bun and requires `@blyp/core` 0.1.42 or later.
 
+For a complete example, [build an order and checkout API](/docs/guides/hyperjs-logging).
+
 ## Add the plugin
 
-From an existing [Hyper project](https://hyperjs.ai/docs), install Blyp. Hyper generates `@hyper/core` inside your project.
+From an existing [Hyper project](https://hyperjs.ai/docs), [install Blyp](/docs/installation). Hyper generates `@hyper/core` inside your project.
 
 ```sh
 bun add @blyp/core@latest
@@ -57,7 +63,7 @@ curl -i http://localhost:3000/missing
 | `GET /health` | The response still has a trace header. The path filter skips the automatic record. |
 | `GET /missing` | Hyper returns a 404. Blyp records the error even though no route handler ran. |
 
-The HTTP record includes the method, pathname without the query string, final status and elapsed time. For a timing measurement inside a handler, subtract `ctx.blypStartTime` from `performance.now()`.
+`customProps` adds the matched route template to the request record. Prefer a template such as `/orders/:id` when counting traffic across many order IDs. The HTTP record includes the method, pathname without the query string, final status and elapsed time. For a timing measurement inside a handler, subtract `ctx.blypStartTime` from `performance.now()`.
 
 ## Group events in one record
 
@@ -101,3 +107,26 @@ bun run dev
 ```
 
 Open [the local explorer](http://127.0.0.1:3141) and select **Run all 14**. Compare the order lookup with structured checkout, inspect redacted fields and see how rejected browser events appear. An expected error such as an order conflict passes when the status, trace header and log count match the scenario.
+
+
+In our local run the order returned 200 with two records. Checkout returned 201 with one group. Both a rejected event (403) and a malformed payload (400) wrote zero client records. [Compare all 14 recorded results](/docs/guides/hyperjs-logging#compare-against-the-local-trace-explorer). The sample customer header simulates a session for local testing only.
+
+## Common questions
+
+**How do I add logging to HyperJS?** Install Core with Bun and call `.use(createLogger())` once before registering the routes on your root Hyper app.
+
+**How do I trace a HyperJS request?** Match `ctx.blypTraceId` to the response's `x-blyp-trace-id` and filter by that value across [request logs](/docs/working-with-blyp/request-tracing).
+
+**How do I log errors?** Leave `logErrors` enabled and throw a typed Hyper error or return a failure response. Keep private details out of the response body.
+
+**How do I avoid duplicate access logs?** Choose one owner for access logs. Disable the template logger or turn off Blyp's automatic logging as described above.
+
+**How do I exclude health checks?** Add `"/health"` to `ignorePaths`. An explicit call to `ctx.blypLog.info` can still write a message.
+
+**How do I group multiple handler events?** Create one [structured log](/docs/structured-logs), add steps and emit it once with the final response.
+
+**Can I inspect logs locally?** Yes. Open [Blyp Studio](/docs/cli) in the project directory and filter the local file by trace ID.
+
+**Can I forward logs to an observability backend?** Configure the [OpenTelemetry log exporter](/docs/connectors/otlp) and check [production delivery](/docs/working-with-blyp/production). Exporting logs alone does not produce distributed spans.
+
+For another Bun server, compare [Elysia](/docs/integrations/elysia) and [Hono](/docs/integrations/hono) in the [runtime guide](/docs/guides/nodejs-bun-logging).
