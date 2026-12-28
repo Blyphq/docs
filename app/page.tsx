@@ -1,32 +1,18 @@
 import type { Metadata } from "next";
 import { BlypLandingPage } from "@/app/components/home/blyp-landing-page";
 
+const title = "Blyp — Open-Source Logging for JavaScript & TypeScript";
+const description = "Open-source logging for JavaScript and TypeScript. Capture structured logs, trace requests and inspect errors locally with Blyp. Supports Node.js, Bun and modern frameworks.";
+const image = "/api/og?" + new URLSearchParams({ title: "Blyp", description: "Open-source logging for JavaScript and TypeScript" });
+
 export const metadata: Metadata = {
-  title: "Blyp",
-  description:
-    "Runtime-adaptive logging for Bun, Node.js, and modern TypeScript frameworks, with local Studio workflows, agent skills, and structured logs.",
+  title: { absolute: title },
+  description,
   openGraph: {
-    type: "website",
-    title: "Blyp",
-    description:
-      "Runtime-adaptive logging for Bun, Node.js, and modern TypeScript frameworks.",
-    images: [
-      {
-        url: "/api/og?title=Blyp&description=Runtime-adaptive%20logging%20for%20Bun%2C%20Node.js%2C%20and%20modern%20TypeScript%20frameworks.",
-        width: 1200,
-        height: 630,
-      },
-    ],
+    type: "website", title, description, url: "/",
+    images: [{ url: image, width: 1200, height: 630 }],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Blyp",
-    description:
-      "Runtime-adaptive logging for Bun, Node.js, and modern TypeScript frameworks.",
-    images: [
-      "/api/og?title=Blyp&description=Runtime-adaptive%20logging%20for%20Bun%2C%20Node.js%2C%20and%20modern%20TypeScript%20frameworks.",
-    ],
-  },
+  twitter: { card: "summary_large_image", title, description, images: [image] },
 };
 
 export default function Home() {

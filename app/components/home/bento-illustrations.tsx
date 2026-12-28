@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/rea
 import { Check, MousePointer2, Radio } from "lucide-react";
 import WarmTooltip, { WarmTooltipGroup } from "@/app/components/react-bits/micro/warm-tooltip";
 import { BlypThemeLogo } from "@/app/components/blyp-theme-logo";
+import { useCommands } from "./package-manager-selector";
 import { useCopy } from "@/app/components/home/copy-toast";
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -50,6 +51,7 @@ function SkillMark({ skill }: { skill: SkillLogo }) {
 
 export function SkillScanner() {
   const copy = useCopy();
+  const { run } = useCommands();
   const reduceMotion = useReducedMotion() ?? false;
   const rootRef = useRef<HTMLDivElement>(null);
   const inView = useInView(rootRef, { amount: 0.4 });
@@ -106,7 +108,7 @@ export function SkillScanner() {
                     onPointerEnter={() => setHovered(i)}
                     onFocus={() => setHovered(i)}
                     onBlur={() => setHovered(null)}
-                    onClick={() => void copy(`bunx @blyp/cli skills install blyp-${skill.id}`, `Copied blyp-${skill.id} install`)}
+                    onClick={() => void copy(`${run} @blyp/cli skills install blyp-${skill.id}`, `Copied blyp-${skill.id} install`)}
                     whileHover={reduceMotion ? undefined : { y: -3, rotate: i % 2 ? 3 : -3 }}
                     whileTap={{ scale: 0.9 }}
                     transition={{ type: "spring", stiffness: 500, damping: 22 }}

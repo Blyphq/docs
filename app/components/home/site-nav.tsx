@@ -8,9 +8,11 @@ import { BlypThemeLogo } from "@/app/components/blyp-theme-logo";
 import RubberSegment from "@/app/components/react-bits/micro/rubber-segment";
 import WarmTooltip, { WarmTooltipGroup } from "@/app/components/react-bits/micro/warm-tooltip";
 
+import { adapterCount } from "@/lib/integrations";
+
 const links = [
   { href: "/docs", label: "Docs", hint: "Guides, API, and recipes" },
-  { href: "/docs/integrations", label: "Integrations", hint: "17 frameworks & runtimes" },
+  { href: "/docs/integrations", label: "Integrations", hint: `${adapterCount} frameworks & runtimes` },
   { href: "/docs/connectors", label: "Connectors", hint: "PostHog, Sentry, OTLP…" },
   { href: "/docs/skills", label: "Skills", hint: "Instructions for coding agents" },
   { href: "/docs/changelog", label: "Changelog", hint: "What shipped lately" },
