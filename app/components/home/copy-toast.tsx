@@ -2,11 +2,12 @@
 
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
+import { track } from "@/lib/analytics";
 import SwipeToast from "@/app/components/react-bits/micro/swipe-toast";
 
-type CopyFn = (text: string, label?: string) => Promise<void>;
+type CopyFn = (text: string, label?: string) => Promise<boolean>;
 
-const CopyContext = createContext<CopyFn>(async () => {});
+const CopyContext = createContext<CopyFn>(async () => false);
 
 type ToastState = { id: number; title: string; description: string; ok: boolean };
 
@@ -26,6 +27,7 @@ export function CopyToastProvider({ children }: { children: ReactNode }) {
       description: text,
       ok,
     });
+    return ok;
   }, []);
 
   return (
@@ -59,11 +61,14 @@ export function useCopy() {
 
 /** Inline command pill with a tactile copy button. */
 export function CopyCommand({
-  command,
+  command, event, manager, area,
   className = "",
   prompt = "$",
 }: {
   command: string;
+  event?: "install_command_copied" | "studio_command_copied";
+  manager?: string;
+  area?: string;
   className?: string;
   prompt?: string;
 }) {
@@ -73,9 +78,10 @@ export function CopyCommand({
   return (
     <button
       type="button"
-      onClick={() => {
+      onClick={async () => {
+        if (!await copy(command)) return;
+        if (event) track(event, { manager, location: area });
         setPressed(true);
-        void copy(command);
         window.setTimeout(() => setPressed(false), 1400);
       }}
       aria-label={`Copy ${command}`}

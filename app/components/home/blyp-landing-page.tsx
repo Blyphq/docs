@@ -7,48 +7,19 @@ import { motion, useReducedMotion } from "motion/react";
 import { SiteNav } from "@/app/components/home/site-nav";
 import { StudioMock } from "@/app/components/home/studio-mock";
 import { WaveField } from "@/app/components/home/wave-field";
-import { CopyCommand, CopyToastProvider } from "@/app/components/home/copy-toast";
+import { CopyToastProvider } from "@/app/components/home/copy-toast";
 import { HowItWorks } from "@/app/components/home/how-it-works";
 import { FeatureBento } from "@/app/components/home/feature-bento";
 import { ClosingCta, Faq, SiteFooter } from "@/app/components/home/site-footer";
 import { TechType, TechTypeGroup } from "@/app/components/home/tech-type";
 
-type Logo = { name: string; src: string; tone?: "dark" | "light"; href: string };
+import { firstRow, secondRow, adapterCount, type Logo } from "@/lib/integrations";
+import { CommandProvider, PackageManagerSelector, useCommands } from "./package-manager-selector";
 
 const toneClass = { dark: "dark:invert", light: "invert dark:invert-0" };
 
-const frameworks: Logo[] = [
-  { name: "Next.js", src: "/logos/nextjs-icon.svg", tone: "dark", href: "/docs/integrations/nextjs" },
-  { name: "Hono", src: "/logos/hono.svg", href: "/docs/integrations/hono" },
-  { name: "Express", src: "/logos/express.svg", tone: "dark", href: "/docs/integrations/express" },
-  { name: "Fastify", src: "/logos/fastify-icon.svg", tone: "dark", href: "/docs/integrations/fastify" },
-  { name: "NestJS", src: "/logos/nestjs.svg", href: "/docs/integrations/nestjs" },
-  { name: "Elysia", src: "/logos/elysia-seeklogo.svg", tone: "light", href: "/docs/integrations/elysia" },
-  { name: "SvelteKit", src: "/logos/svelte-icon.svg", href: "/docs/integrations/sveltekit" },
-  { name: "Nuxt", src: "/logos/nuxtjs.svg", href: "/docs/integrations/nuxt" },
-  { name: "Astro", src: "/logos/astro.svg", tone: "dark", href: "/docs/integrations/astro" },
-  { name: "React Router", src: "/logos/reactrouter.svg", tone: "dark", href: "/docs/integrations/react-router" },
-  { name: "SolidStart", src: "/logos/solidjs.svg", href: "/docs/integrations/solid-start" },
-  { name: "TanStack Start", src: "/logos/tanstack-start.png", href: "/docs/integrations/tanstack-start" },
-];
-
-const platforms: Logo[] = [
-  { name: "Cloudflare Workers", src: "/logos/cloudflare-workers-icon.svg", href: "/docs/integrations/workers" },
-  { name: "Convex", src: "/logos/convex.svg", tone: "dark", href: "/docs/integrations/convex" },
-  { name: "Expo", src: "/logos/expo-icon.svg", tone: "dark", href: "/docs/integrations/expo" },
-  { name: "Farm.js", src: "/logos/farmjs.png", href: "/docs/integrations/farmjs" },
-  { name: "PostHog", src: "/logos/posthog.svg", href: "/docs/connectors/posthog" },
-  { name: "Sentry", src: "/logos/sentry.svg", tone: "dark", href: "/docs/connectors/sentry" },
-  { name: "Better Stack", src: "/logos/better-stack.png", href: "/docs/connectors/betterstack" },
-  { name: "Databuddy", src: "/logos/databuddy.svg", tone: "light", href: "/docs/connectors/databuddy" },
-  { name: "Prisma", src: "/logos/prisma.svg", tone: "light", href: "/docs/database/prisma" },
-  { name: "Drizzle", src: "/logos/drizzle.svg", href: "/docs/database/drizzle" },
-  { name: "OpenAI", src: "/logos/openai.svg", tone: "light", href: "/docs/ai/openai-sdk" },
-  { name: "Anthropic", src: "/logos/anthropic.svg", tone: "light", href: "/docs/ai/anthropic-sdk" },
-];
-
 const stats = [
-  { value: "17", label: "framework & runtime adapters" },
+  { value: String(adapterCount), label: "framework & runtime adapters" },
   { value: "6", label: "observability connectors" },
   { value: "15", label: "bundled agent skills" },
   { value: "1", label: "package to install" },
@@ -84,6 +55,11 @@ function LogoRow({ logos, reverse = false }: { logos: Logo[]; reverse?: boolean 
 }
 
 export function BlypLandingPage() {
+  return <CommandProvider><LandingContent /></CommandProvider>;
+}
+
+function LandingContent() {
+  const { run } = useCommands();
   const reduceMotion = useReducedMotion() ?? false;
   const rise = (delay: number) => ({
     initial: reduceMotion ? false : ({ opacity: 0, y: 18, filter: "blur(8px)" } as const),
@@ -121,41 +97,25 @@ export function BlypLandingPage() {
                       <ArrowRight className="size-3.5 transition-transform duration-300 ease-out-expo group-hover/new:translate-x-0.5" aria-hidden />
                     </Link>
                   </motion.div>
-                  <h1 className="mt-7 font-heading text-[clamp(3rem,6.1vw,6rem)] font-semibold leading-[0.9] tracking-[-0.055em]">
-                    <TechTypeGroup initial="more.">
-                      <motion.span className="block" {...rise(0.08)}>
-                        <TechType text="Grep less." unit="word" />
-                      </motion.span>
-                      <motion.span className="block" {...rise(0.18)}>
-                        <TechType text="Understand more." unit="word" />
-                      </motion.span>
-                    </TechTypeGroup>
+                  <h1 className="mt-6 text-balance font-heading text-[clamp(2.5rem,5.25vw,5rem)] font-semibold leading-[1.01] tracking-[-0.055em]">
+                    Open-source logging for JavaScript and TypeScript
                   </h1>
+                  <p className="mt-5 text-xl text-muted-foreground">
+                    <TechTypeGroup initial="more."><TechType text="Grep less. Understand more." unit="word" /></TechTypeGroup>
+                  </p>
                 </div>
 
-                <motion.div className="flex flex-col gap-7 lg:pb-3" {...rise(0.3)}>
+                <div className="flex flex-col gap-5 lg:pb-2">
                   <p className="max-w-[30rem] text-pretty text-[1.15rem] leading-8 text-muted-foreground">
-                    One logger for Bun and Node.js TypeScript apps. Plain logs, structured events, browser and Expo
-                    ingestion, AI traces, and connectors, with a local Studio to read all of it.
+                    Capture structured logs, trace requests, debug errors and inspect AI calls in one place. Built for Node.js, Bun, browsers and modern JavaScript frameworks.
                   </p>
-                  <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                    <Link
-                      href="/docs/installation"
-                      className="group/cta inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground shadow-md transition-[background-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-lg active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                    >
-                      Read the docs
-                      <ArrowRight className="size-4 transition-transform duration-300 ease-out-expo group-hover/cta:translate-x-0.5" aria-hidden />
+                  <div className="flex flex-wrap items-center gap-4">
+                    <Link href="/docs/installation" data-cta="hero" className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary-hover">
+                      Get started <ArrowRight className="size-4" aria-hidden />
                     </Link>
-                    <CopyCommand command="bun add @blyp/core@latest" />
                   </div>
-                  <p className="text-[0.82rem] text-muted-foreground/80">
-                    For Next.js, Hono, Express, Elysia, Nuxt, Workers, Expo, and{" "}
-                    <Link href="/docs/integrations" className="underline decoration-border-strong underline-offset-4 transition-colors hover:text-foreground hover:decoration-primary">
-                      more
-                    </Link>
-                    .
-                  </p>
-                </motion.div>
+                  <PackageManagerSelector />
+                </div>
               </div>
 
               {/* Stage */}
@@ -173,13 +133,22 @@ export function BlypLandingPage() {
               <p className="mt-4 text-center text-[0.8rem] text-muted-foreground">
                 A preview of Studio with sample data. Run{" "}
                 <code className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[0.75rem] text-foreground">
-                  bunx @blyp/cli studio
+                  {run} @blyp/cli studio
                 </code>{" "}
                 to open yours at localhost:3003.
               </p>
             </div>
           </section>
 
+          <section className="mx-auto grid max-w-[90rem] gap-6 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_2fr] lg:px-10">
+            <h2 className="font-heading text-4xl font-semibold tracking-tight">What is Blyp?</h2>
+            <div className="max-w-3xl text-lg leading-8 text-muted-foreground">
+              <p>Blyp is an open-source JavaScript and TypeScript logging library that combines structured logging, request tracing, error handling and a local log viewer. It runs on Node.js and Bun, with integrations for modern frameworks, browsers and mobile applications.</p>
+              <p className="mt-4 flex flex-wrap gap-6 text-base font-medium text-foreground underline underline-offset-4">
+                <Link href="/docs">Overview</Link><Link href="/docs/installation">Install Blyp</Link><Link href="/docs/cli">Open Studio</Link>
+              </p>
+            </div>
+          </section>
           {/* Stats + logos */}
           <section className="border-b border-border bg-sidebar">
             <div className="mx-auto grid w-full max-w-[90rem] grid-cols-2 border-x border-border lg:grid-cols-4">
@@ -200,8 +169,9 @@ export function BlypLandingPage() {
               ))}
             </div>
             <div className="flex flex-col gap-3 border-t border-border py-8">
-              <LogoRow logos={frameworks} />
-              <LogoRow logos={platforms} reverse />
+              <h2 className="mb-4 text-center font-heading text-2xl font-semibold"><Link href="/docs/integrations">Works with your stack</Link></h2>
+              <LogoRow logos={firstRow} />
+              <LogoRow logos={secondRow} reverse />
             </div>
           </section>
 

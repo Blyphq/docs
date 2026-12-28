@@ -6,30 +6,25 @@ import { motion, useReducedMotion } from "motion/react";
 import TechText from "@/app/components/react-bits/tech-text";
 import { usePalette } from "@/app/components/home/use-palette";
 import { WaveField } from "@/app/components/home/wave-field";
+import { useCommands } from "./package-manager-selector";
 import { CopyCommand } from "@/app/components/home/copy-toast";
 import { TechType } from "@/app/components/home/tech-type";
 
 const faqs = [
-  {
-    q: "Does Blyp run on Node.js or only Bun?",
-    a: "Both. Blyp is Bun-first and Node-compatible. Framework adapters cover Next.js, Hono, Express, Fastify, NestJS, Elysia, SvelteKit, Nuxt, Astro, and more, plus Workers, Convex, the browser, and Expo.",
-  },
-  {
-    q: "Where does Studio send my logs?",
-    a: "Nowhere. Studio is a local UI started by the CLI with bunx @blyp/cli studio. It runs at localhost:3003 against the project on your machine.",
-  },
-  {
-    q: "Can I migrate from pino or winston?",
-    a: "Yes. The migration guides map pino and winston setups to Blyp loggers, levels, and transports step by step.",
-  },
-  {
-    q: "Do I need a database?",
-    a: "No. The default destination is NDJSON files with rotation. Prisma, Drizzle, and MongoDB adapters are there when you want logs as rows.",
-  },
-  {
-    q: "What are agent skills?",
-    a: "Portable instruction folders that teach coding agents the documented Blyp setup for a framework or connector. Install them with bunx @blyp/cli skills install; they land in .agents/skills.",
-  },
+  ["What is Blyp?", "Blyp is a JavaScript and TypeScript logger that connects application events to the requests that produced them.", "/docs", "Explore Blyp"],
+  ["Is Blyp open source?", "Yes. The core logger is MIT-licensed. Blyp Cloud is a separate managed service.", "https://github.com/Blyphq/blyp#license", "Read the license"],
+  ["Does Blyp work with JavaScript?", "Yes. Import the logger from @blyp/core in a Node.js or Bun app and call logger.info() with a message.", "/docs/basic-usage", "Log your first event"],
+  ["Can I use Blyp without TypeScript?", "Yes. Run plain JavaScript and use blyp.config.json for configuration. No compilation step is needed.", "/docs/configuration", "Configure Blyp"],
+  ["Does Blyp support Node.js and Bun?", "Both run the core logger. Pick a framework adapter that matches your runtime. HyperJS, for example, runs on Bun.", "/docs/installation", "Check requirements"],
+  ["How does Blyp compare with Pino and Winston?", "Blyp uses Pino and adds request tracing, event grouping and local inspection. Pino is a direct route to JSON output. Winston lets you configure formats and transports separately.", "/docs/migrations", "Compare migration paths"],
+  ["Can I view logs locally without a cloud account?", "Yes. Launch Studio through the Blyp CLI from your project directory to inspect local logs on your own machine.", "/docs/cli", "Start Studio"],
+  ["Can I use Blyp in production?", "Yes. Choose a destination, review redaction and flush pending records before short-lived processes exit.", "/docs/working-with-blyp/production", "Read the production checklist"],
+  ["Does Blyp support OpenTelemetry?", "The OTLP connector can forward records to an OpenTelemetry Collector or a compatible HTTP logs endpoint.", "/docs/connectors/otlp", "Set up OTLP"],
+  ["Can I use Blyp with Next.js and Express?", "Yes. Wrap App Router route handlers in Next.js or register the request middleware in Express.", "/docs/integrations", "Find an adapter"],
+  ["Does Blyp support HyperJS?", "Yes. Register createLogger() from @blyp/core/hyperjs once on the root Hyper app on Bun. The plugin adds a request logger and trace ID to ctx.", "/docs/integrations/hyperjs", "Set up HyperJS logging"],
+  ["Can I trace requests across my application?", "Supported server adapters return x-blyp-trace-id. Pass that ID to the browser logger to connect client and server events.", "/docs/working-with-blyp/request-tracing", "Follow a trace"],
+  ["Can Blyp collect browser logs?", "Yes. The browser client forwards events to your server. Validate incoming requests and limit what you collect.", "/docs/integrations/client", "Connect the browser client"],
+  ["Where does Blyp store my logs?", "The default server destination writes rotating NDJSON files. You can configure a database, S3-compatible storage or forwarding without local files.", "/docs/file-logging", "Inspect the files"],
 ];
 
 const columns = [
@@ -46,6 +41,7 @@ const columns = [
   {
     title: "Integrations",
     links: [
+      { href: "/docs/integrations/hyperjs", label: "HyperJS" },
       { href: "/docs/integrations/nextjs", label: "Next.js" },
       { href: "/docs/integrations/hono", label: "Hono" },
       { href: "/docs/integrations/elysia", label: "Elysia" },
@@ -88,15 +84,15 @@ export function Faq() {
         </p>
       </div>
       <div className="border-b border-border">
-        {faqs.map((f) => (
-          <details key={f.q} className="blyp-faq group/faq border-t border-border">
+        {faqs.map(([question, answer, url, label]) => (
+          <details key={question} className="blyp-faq group/faq border-t border-border">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 font-heading text-[1.2rem] font-medium tracking-[-0.025em] transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              {f.q}
+              {question}
               <span className="blyp-faq-icon grid size-8 shrink-0 place-items-center rounded-full border border-border transition-[transform,background-color,border-color] duration-500 ease-out-expo group-hover/faq:border-primary/40">
                 <Plus className="size-4" aria-hidden />
               </span>
             </summary>
-            <p className="max-w-[40rem] pb-7 text-[0.98rem] leading-8 text-muted-foreground">{f.a}</p>
+            <p className="max-w-[40rem] pb-7 text-[0.98rem] leading-8 text-muted-foreground">{answer} <Link className="underline underline-offset-4" href={url}>{label}</Link></p>
           </details>
         ))}
       </div>
@@ -105,6 +101,7 @@ export function Faq() {
 }
 
 export function ClosingCta() {
+  const { run, manager } = useCommands();
   const reduceMotion = useReducedMotion() ?? false;
   return (
     <section className="relative isolate overflow-hidden border-y border-border bg-stage">
@@ -135,7 +132,7 @@ export function ClosingCta() {
             Start with the docs
             <ArrowRight className="size-4 transition-transform duration-300 ease-out-expo group-hover/cta:translate-x-0.5" aria-hidden />
           </Link>
-          <CopyCommand command="bunx @blyp/cli studio" />
+          <CopyCommand command={run + " @blyp/cli studio"} event="studio_command_copied" manager={manager} area="footer" />
         </div>
       </motion.div>
     </section>
@@ -150,7 +147,7 @@ export function SiteFooter() {
         <div className="max-w-[20rem]">
           <p className="font-heading text-[1.35rem] font-semibold tracking-[-0.04em]">blyp</p>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
-            Runtime-adaptive logging for Bun, Node.js, and modern TypeScript frameworks.
+            Open-source logging for JavaScript and TypeScript on Node.js and Bun.
           </p>
           <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-[0.72rem] font-medium text-muted-foreground">
             <span className="blyp-live-dot size-1.5 rounded-full bg-level-ok" aria-hidden />

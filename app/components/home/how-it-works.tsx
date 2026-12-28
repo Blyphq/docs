@@ -9,6 +9,7 @@ import ThoughtLine from "@/app/components/react-bits/micro/thought-line";
 import CallChip, { type CallChipStatus } from "@/app/components/react-bits/micro/call-chip";
 import StatusMark from "@/app/components/react-bits/micro/status-mark";
 import { CodeBlock } from "@/app/components/home/code-block";
+import { useCommands } from "./package-manager-selector";
 import { CopyCommand } from "@/app/components/home/copy-toast";
 
 type StepId = "install" | "log" | "structure" | "ship";
@@ -227,6 +228,7 @@ function PanelBadge({ children }: { children: React.ReactNode }) {
 type PanelProps = { onSettle: (settled: boolean) => void };
 
 function InstallPanel({ onSettle }: PanelProps) {
+  const { install, run: runner, manager } = useCommands();
   const [run, setRun] = useState(0);
   const [working, setWorking] = useState(true);
 
@@ -243,8 +245,8 @@ function InstallPanel({ onSettle }: PanelProps) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <CopyCommand command="bun add @blyp/core@latest" />
-        <CopyCommand command="bunx @blyp/cli skills install" />
+        <CopyCommand command={install} event="install_command_copied" manager={manager} area="walkthrough" />
+        <CopyCommand command={runner + " @blyp/cli skills install"} />
       </div>
       <div className="blyp-terminal-surface overflow-hidden rounded-lg border border-black/40 font-mono text-[0.78rem] leading-7 shadow-md">
         <div className="flex h-9 items-center justify-between border-b border-white/10 px-3.5 text-[0.7rem] text-white/50">
@@ -260,7 +262,7 @@ function InstallPanel({ onSettle }: PanelProps) {
         </div>
         <div className="px-4 py-3" key={run}>
           <p className="blyp-line-in">
-            <span className="text-white/40">$</span> bun add @blyp/core@latest
+            <span className="text-white/40">$</span> {install}
           </p>
           <p className="blyp-line-in text-white/55 [animation-delay:120ms]">installed @blyp/core · 1 package in 412ms</p>
           <p className="blyp-line-in mt-2 [animation-delay:260ms]">
