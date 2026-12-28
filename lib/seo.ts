@@ -23,10 +23,9 @@ export const pageInfo = {
     ];
   },
   schema(route: string, json: string) {
-    if (!route.startsWith("/docs/guides/")) return json;
     const article = JSON.parse(json);
-    article["@type"] = "Article";
-    article.author = { "@type": "Organization", "@id": origin + "/#organization", name: "Blyp", url: origin };
+    if (route.startsWith("/docs/guides/")) article["@type"] = "Article";
+    article.author ??= { "@type": "Organization", "@id": origin + "/#organization", name: "Blyp", url: origin };
     return JSON.stringify(article).replace(/</g, "\\u003c");
   },
 };

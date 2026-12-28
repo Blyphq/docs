@@ -25,6 +25,7 @@ function truncate(value: string, length: number) {
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
+  const home = searchParams.get("page") === "home";
   const title = truncate(searchParams.get("title") ?? "Blyp Docs", 76);
   const description = truncate(searchParams.get("description") ?? "", 190);
   const isLight = searchParams.get("theme") === "light";
@@ -265,7 +266,7 @@ export async function GET(request: NextRequest) {
                 letterSpacing: "0.14em",
               }}
             >
-              DOCS / 01
+              {home ? "CORE / 01" : "DOCS / 01"}
             </span>
           </div>
         </div>
@@ -277,7 +278,7 @@ export async function GET(request: NextRequest) {
             textTransform: "uppercase",
           }}
         >
-          Runtime-adaptive logging
+          {home ? "Node.js + Bun" : "Runtime-adaptive logging"}
         </span>
       </header>
 
@@ -316,7 +317,7 @@ export async function GET(request: NextRequest) {
               backgroundColor: colors.accent,
             }}
           />
-          Documentation
+          {home ? "Open-source logger" : "Documentation"}
         </div>
         <h1
           style={{
@@ -388,7 +389,7 @@ export async function GET(request: NextRequest) {
               backgroundColor: colors.border,
             }}
           />
-          <span>www.blyp.dev/docs</span>
+          <span>{home ? "www.blyp.dev" : "www.blyp.dev/docs"}</span>
         </div>
         <span
           style={{
