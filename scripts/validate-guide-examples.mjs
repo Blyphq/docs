@@ -17,7 +17,7 @@ try {
     const { symlinkSync } = await import("node:fs");
     symlinkSync(packages, join(root, "node_modules"), "dir");
   } else {
-    run("npm", ["install", "--include=peer", "--no-audit", "--no-fund", "--ignore-scripts", "@blyp/core@0.1.42",
+    run("npm", ["install", "--legacy-peer-deps", "--no-audit", "--no-fund", "--ignore-scripts", "@blyp/core@0.1.42",
       "pino@9.14.0", "winston@3.19.0", "typescript@5.9.3", "@types/node@22"]);
   }
   for (const [name, version] of Object.entries({ "@blyp/core": "0.1.42", pino: "9.14.0", winston: "3.19.0" })) {

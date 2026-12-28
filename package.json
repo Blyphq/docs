@@ -7,6 +7,7 @@
     "build": "next build --turbopack",
     "start": "next start",
     "check:examples": "tsc -p tsconfig.examples.json --noEmit",
+    "check:guides": "node scripts/validate-guide-examples.mjs",
     "build:cloudflare": "opennextjs-cloudflare build && node scripts/prepare-cloudflare.mjs",
     "preview": "pnpm build:cloudflare && opennextjs-cloudflare preview",
     "deploy": "pnpm build:cloudflare && opennextjs-cloudflare deploy",
