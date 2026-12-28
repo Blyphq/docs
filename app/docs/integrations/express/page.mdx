@@ -7,6 +7,14 @@ order: 3
 
 # Express
 
+**How do I log requests and errors in Express?**
+
+Mount the request middleware first, then the routes and finally the error middleware. That order lets Blyp associate a thrown exception with the response that Express sends.
+
+In an existing project, run `npm install @blyp/core@latest` or see [installation options](/docs/installation).
+
+## Minimal setup
+
 Import from `@blyp/core/express`.
 
 ```ts
@@ -20,7 +28,7 @@ const app = express();
 
 app.use(createLogger({
   level: "info",
-  clientLogging: true,
+  clientLogging: false,
 }));
 
 app.get("/hello", (req, res) => {
@@ -29,34 +37,34 @@ app.get("/hello", (req, res) => {
 });
 
 app.use(createExpressErrorLogger());
-app.use((error, _req, res, _next) => {
-  res.status(500).json({ message: error.message });
-});
+app.use(((_error, _req, res, _next) => {
+  res.status(500).json({ message: "Request failed" });
+}) satisfies express.ErrorRequestHandler);
+
+app.listen(3000);
 ```
 
 ## Why the extra error middleware matters
 
 `createExpressErrorLogger()` stores the thrown error on `res.locals` so Blyp can emit an `http_error` record when the response finishes.
 
-## What auto-logged requests look like
+## Verify one request
 
-With automatic request logging enabled, Blyp emits terminal output like:
+Run the application locally and adjust the port to match its listener.
 
-```text
-[INFO]  GET  /health        200  2ms
-[INFO]  POST /checkout      200  143ms
-[INFO]  GET  /users/42      404  8ms
-[ERROR] POST /payments      500  1203ms
+```sh
+curl -i http://localhost:3000/hello
 ```
 
-Fields included automatically: method, path, status code, and duration.
+Expect HTTP 200. Look for `express-route` and a GET record for `/hello`. In [Studio](/docs/cli), open the project log directory and filter by the response’s `x-blyp-trace-id` to isolate that request.
 
-**In production (NDJSON):**
+## Common questions
 
-```json
-{"level":"info","time":1710000000000,"msg":"GET /health","type":"http_request","method":"GET","url":"/health","statusCode":200,"responseTime":2}
-{"level":"info","time":1710000000001,"msg":"POST /checkout","type":"http_request","method":"POST","url":"/checkout","statusCode":200,"responseTime":143}
-```
+**Why did a failed request appear successful?** Check that the last error handler sets a 5xx status before sending the body. Return a generic message and keep exception details on the server. Disable client ingestion unless you validate it.
+
+**How do I follow a failed request?** Use [request tracing](/docs/working-with-blyp/request-tracing) to correlate records. Group related decisions in a [structured event](/docs/structured-logs) and check [production delivery](/docs/working-with-blyp/production) before deploying.
+
+For a related workflow, see [Fastify](/docs/integrations/fastify) or [compare runtime options](/docs/guides/nodejs-bun-logging).
 
 ## Relevant types
 

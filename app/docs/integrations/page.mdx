@@ -18,24 +18,24 @@ Blyp integrations cover browser logging, mobile transport, and server-side adapt
 
 | Framework | Import path | Main API | Where the logger is exposed |
 | --- | --- | --- | --- |
-| Client (Browser) | `@blyp/core/client` | `createClientLogger()` | returned logger instance in the browser |
-| Elysia | `@blyp/core/elysia` | `createLogger()` | `ctx.log` |
-| Expo | `@blyp/core/expo` | `createExpoLogger()` | returned logger instance in the Expo app |
-| Hono | `@blyp/core/hono` | `createLogger()` | `context.get("blypLog")` |
-| HyperJS | `@blyp/core/hyperjs` | `createLogger()` | `ctx.blypLog` |
-| Express | `@blyp/core/express` | `createLogger()` | `req.blypLog` |
-| Fastify | `@blyp/core/fastify` | `createLogger()` | `request.blypLog` |
-| NestJS | `@blyp/core/nestjs` | `createLogger()` + `BlypModule.forRoot()` | `req.blypLog` and root `logger` |
-| Next.js App Router | `@blyp/core/nextjs` | `createLogger()` | `withLogger(..., { log })` |
-| Farm.js | `@blyp/core/farmjs` | `blypPlugin()` | request-aware exported `logger` |
-| React Router | `@blyp/core/react-router` | `createLogger()` | request-scoped logger stored in `context`, read through `getLogger(context)` |
-| TanStack Start | `@blyp/core/tanstack-start` | `createLogger()` | `context.blypLog` |
-| SolidStart | `@blyp/core/solid-start` | `createLogger()` | `event.locals.blypLog` and `getRequestEvent()?.locals.blypLog` |
-| SvelteKit | `@blyp/core/sveltekit` | `createLogger()` | `event.locals.blypLog` |
-| Astro | `@blyp/core/astro` | `createLogger()` | `context.locals.blypLog` |
-| Nuxt | `@blyp/core/nuxt` | `createLogger()` | `nuxtLogger.getLogger(event)` |
-| Cloudflare Workers | `@blyp/core/workers` | `initWorkersLogger()` + `createWorkersLogger()` | request-scoped logger returned per request |
-| Convex | `@blyp/core/convex` | `logger` + `configureConvexLogger()` | default logger in queries, mutations, and actions |
+| [Client (Browser)](/docs/integrations/client) | `@blyp/core/client` | `createClientLogger()` | returned logger instance in the browser |
+| [Elysia](/docs/integrations/elysia) | `@blyp/core/elysia` | `createLogger()` | `ctx.log` |
+| [Expo](/docs/integrations/expo) | `@blyp/core/expo` | `createExpoLogger()` | returned logger instance in the Expo app |
+| [Hono](/docs/integrations/hono) | `@blyp/core/hono` | `createLogger()` | `context.get("blypLog")` |
+| [HyperJS](/docs/integrations/hyperjs) | `@blyp/core/hyperjs` | `createLogger()` | `ctx.blypLog` |
+| [Express](/docs/integrations/express) | `@blyp/core/express` | `createLogger()` | `req.blypLog` |
+| [Fastify](/docs/integrations/fastify) | `@blyp/core/fastify` | `createLogger()` | `request.blypLog` |
+| [NestJS](/docs/integrations/nestjs) | `@blyp/core/nestjs` | `createLogger()` + `BlypModule.forRoot()` | `req.blypLog` and root `logger` |
+| [Next.js App Router](/docs/integrations/nextjs) | `@blyp/core/nextjs` | `createLogger()` | `withLogger(..., { log })` |
+| [Farm.js](/docs/integrations/farmjs) | `@blyp/core/farmjs` | `blypPlugin()` | request-aware exported `logger` |
+| [React Router](/docs/integrations/react-router) | `@blyp/core/react-router` | `createLogger()` | request-scoped logger stored in `context`, read through `getLogger(context)` |
+| [TanStack Start](/docs/integrations/tanstack-start) | `@blyp/core/tanstack-start` | `createLogger()` | `context.blypLog` |
+| [SolidStart](/docs/integrations/solid-start) | `@blyp/core/solid-start` | `createLogger()` | `event.locals.blypLog` and `getRequestEvent()?.locals.blypLog` |
+| [SvelteKit](/docs/integrations/sveltekit) | `@blyp/core/sveltekit` | `createLogger()` | `event.locals.blypLog` |
+| [Astro](/docs/integrations/astro) | `@blyp/core/astro` | `createLogger()` | `context.locals.blypLog` |
+| [Nuxt](/docs/integrations/nuxt) | `@blyp/core/nuxt` | `createLogger()` | `nuxtLogger.getLogger(event)` |
+| [Cloudflare Workers](/docs/integrations/workers) | `@blyp/core/workers` | `initWorkersLogger()` + `createWorkersLogger()` | request-scoped logger returned per request |
+| [Convex](/docs/integrations/convex) | `@blyp/core/convex` | `logger` + `configureConvexLogger()` | default logger in queries, mutations, and actions |
 
 ## Shared server-adapter config shape
 

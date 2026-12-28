@@ -40,7 +40,7 @@ Compare `method`, `path`, `runtime` and `status`. Both records should have `GET`
 ## Which adapter should handle real HTTP traffic?
 
 - **Node.js** — Register [Express middleware](/docs/integrations/express) before routes or the [Fastify plugin](/docs/integrations/fastify) before handlers. Check that failures reach your error hook.
-- **Bun** — [HyperJS](/docs/integrations/hyperjs) exposes `ctx.blypLog` while [Elysia](/docs/integrations/elysia) exposes `ctx.log`. A Hyper project supplies its own generated module. The Hyper trace explorer needs Bun 1.5 or later.
+- **Bun** — [HyperJS](/docs/integrations/hyperjs) exposes `ctx.blypLog` while [Elysia](/docs/integrations/elysia) exposes `ctx.log`. A Hyper project supplies its own generated module. The [Hyper trace explorer](/docs/guides/hyperjs-logging) needs Bun 1.5 or later.
 - **Either runtime** — [Hono middleware](/docs/integrations/hono) uses `context.get("blypLog")`. Start with one request and match the response trace header with the log file.
 
 ## Where should the records go?

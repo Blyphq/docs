@@ -7,16 +7,29 @@ order: 13
 
 # Nuxt
 
+**How do I log Nuxt server API requests?**
+
+Install a Nitro server plugin and reuse its logger in your API handler. Keep the logger on the server to avoid shipping server configuration to the browser.
+
+In an existing project, run `npm install @blyp/core@latest` or see [installation options](/docs/installation).
+
+## Minimal setup
+
 Import from `@blyp/core/nuxt`. The `createLogger()` export is an alias of `createNuxtLogger()`.
 
 ```ts
 import { createLogger } from "@blyp/core/nuxt";
 
-const nuxtLogger = createLogger({
+// server/utils/blyp.ts
+export const nuxtLogger = createLogger({
   level: "info",
 });
 
+```
+
+```ts
 // server/plugins/blyp.ts
+import { nuxtLogger } from "../utils/blyp";
 const serverPlugin = nuxtLogger.serverPlugin;
 export default serverPlugin;
 ```
@@ -26,6 +39,9 @@ export default serverPlugin;
 Use `getLogger(event)` when you need the request-scoped logger inside a server route or handler:
 
 ```ts
+// server/api/hello.get.ts
+import { nuxtLogger } from "../utils/blyp";
+
 export default defineEventHandler((event) => {
   nuxtLogger.getLogger(event).info("nuxt-route");
   return { ok: true };
@@ -50,25 +66,23 @@ export default clientLogHandler;
 
 `clientLogHandler` is exported as an event handler and uses the configured ingestion path.
 
-## What auto-logged requests look like
+## Verify one request
 
-With automatic request logging enabled, Blyp emits terminal output like:
+Run the application locally and adjust the port to match its listener.
 
-```text
-[INFO]  GET  /health        200  2ms
-[INFO]  POST /checkout      200  143ms
-[INFO]  GET  /users/42      404  8ms
-[ERROR] POST /payments      500  1203ms
+```sh
+curl -i http://localhost:3000/api/hello
 ```
 
-Fields included automatically: method, path, status code, and duration.
+Expect HTTP 200. Look for `nuxt-route` and a GET record for `/api/hello`. In [Studio](/docs/cli), open the project log directory and filter by the response’s `x-blyp-trace-id` to isolate that request.
 
-**In production (NDJSON):**
+## Common questions
 
-```json
-{"level":"info","time":1710000000000,"msg":"GET /health","type":"http_request","method":"GET","url":"/health","statusCode":200,"responseTime":2}
-{"level":"info","time":1710000000001,"msg":"POST /checkout","type":"http_request","method":"POST","url":"/checkout","statusCode":200,"responseTime":143}
-```
+**Why is there no route event for a static page?** A prerendered page can be served without reaching Nitro. Test a live API route. Throw a Nuxt error with the intended status code and check the completed request before adding another error hook.
+
+**How do I follow a failed request?** Use [request tracing](/docs/working-with-blyp/request-tracing) to correlate records. Group related decisions in a [structured event](/docs/structured-logs) and check [production delivery](/docs/working-with-blyp/production) before deploying.
+
+For a related workflow, see [Next.js](/docs/integrations/nextjs) or [compare runtime options](/docs/guides/nodejs-bun-logging).
 
 ## Relevant types
 

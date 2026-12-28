@@ -233,6 +233,7 @@ export default defineDocs({
     betterstack: logoIcon("/logos/better-stack.png", "Better Stack"),
     client: <GlobeIcon size={16} />,
     databuddy: logoIcon("/logos/databuddy.svg", "Databuddy"),
+    hyperjs: logoIcon("/logos/hyperjs.svg", "HyperJS"),
     elysia: logoIcon("/logos/elysia-seeklogo.svg", "Elysia"),
     eve: logoIcon("/logos/eve.svg", "Eve"),
     expo: logoIcon("/logos/expo-icon.svg", "Expo"),

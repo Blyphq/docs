@@ -7,13 +7,21 @@ order: 2
 
 # Hono
 
+**How do I implement request logging in Hono?**
+
+Register `createLogger()` before the routes you want to trace. Read `context.get("blypLog")` in each handler. In a Bun entry point, export the app as the default export.
+
+In an existing project, run `npm install @blyp/core@latest` or see [installation options](/docs/installation).
+
+## Minimal setup
+
 Import from `@blyp/core/hono`.
 
 ```ts
 import { Hono } from "hono";
-import { createLogger } from "@blyp/core/hono";
+import { createLogger, type HonoLoggerVariables } from "@blyp/core/hono";
 
-const app = new Hono();
+const app = new Hono<{ Variables: HonoLoggerVariables }>();
 
 app.use("*", createLogger({
   level: "info",
@@ -24,6 +32,8 @@ app.get("/hello", (context) => {
   context.get("blypLog").info("hono-route");
   return context.text("ok");
 });
+
+export default app;
 ```
 
 ## Notes
@@ -32,25 +42,23 @@ app.get("/hello", (context) => {
 - the middleware handles both success and thrown error flows
 - `POST /inngest` is intercepted automatically when client logging is enabled
 
-## What auto-logged requests look like
+## Verify one request
 
-With automatic request logging enabled, Blyp emits terminal output like:
+Run the application locally and adjust the port to match its listener.
 
-```text
-[INFO]  GET  /health        200  2ms
-[INFO]  POST /checkout      200  143ms
-[INFO]  GET  /users/42      404  8ms
-[ERROR] POST /payments      500  1203ms
+```sh
+curl -i http://localhost:3000/hello
 ```
 
-Fields included automatically: method, path, status code, and duration.
+Expect HTTP 200. Look for `hono-route` and a GET record for `/hello`. In [Studio](/docs/cli), open the project log directory and filter by the response’s `x-blyp-trace-id` to isolate that request.
 
-**In production (NDJSON):**
+## Common questions
 
-```json
-{"level":"info","time":1710000000000,"msg":"GET /health","type":"http_request","method":"GET","url":"/health","statusCode":200,"responseTime":2}
-{"level":"info","time":1710000000001,"msg":"POST /checkout","type":"http_request","method":"POST","url":"/checkout","statusCode":200,"responseTime":143}
-```
+**Why is my context logger missing?** Middleware only runs on matching routes registered after it. Test an exception in a matching route and check your Hono error handler returns the correct status. Restrict ingestion before exposing this route publicly.
+
+**How do I follow a failed request?** Use [request tracing](/docs/working-with-blyp/request-tracing) to correlate records. Group related decisions in a [structured event](/docs/structured-logs) and check [production delivery](/docs/working-with-blyp/production) before deploying.
+
+For a related workflow, see [Elysia](/docs/integrations/elysia) or [compare runtime options](/docs/guides/nodejs-bun-logging).
 
 ## Relevant types
 

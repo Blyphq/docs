@@ -14,6 +14,7 @@
   "/docs/errors": "Errors",
   "/docs/file-logging": "File Logging",
   "/docs/guides": "Logging Guides",
+  "/docs/guides/hyperjs-logging": "Tracing in HyperJS",
   "/docs/guides/javascript-typescript-logging-libraries": "JavaScript and TypeScript",
   "/docs/guides/nodejs-bun-logging": "Node.js and Bun",
   "/docs/guides/open-source-logging-tools": "Open-source tools",

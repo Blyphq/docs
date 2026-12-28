@@ -7,6 +7,14 @@ order: 6
 
 # Next.js App Router
 
+**How do I log Next.js App Router requests?**
+
+Wrap each exported route handler in `withLogger`. Put this GET handler in `app/api/hello/route.ts` and use its scoped `log` for work done on the server.
+
+In an existing project, run `npm install @blyp/core@latest` or see [installation options](/docs/installation).
+
+## Minimal setup
+
 Import from `@blyp/core/nextjs`.
 
 ```ts
@@ -37,25 +45,23 @@ export const POST = nextLogger.clientLogHandler;
 
 If you mount the handler on a path that does not match the configured ingestion path, Blyp returns a `500` mismatch response.
 
-## What auto-logged requests look like
+## Verify one request
 
-With automatic request logging enabled, Blyp emits terminal output like:
+Run the application locally and adjust the port to match its listener.
 
-```text
-[INFO]  GET  /health        200  2ms
-[INFO]  POST /checkout      200  143ms
-[INFO]  GET  /users/42      404  8ms
-[ERROR] POST /payments      500  1203ms
+```sh
+curl -i http://localhost:3000/api/hello
 ```
 
-Fields included automatically: method, path, status code, and duration.
+Expect HTTP 200. Look for `next-route` and a GET record for `/api/hello`. In [Studio](/docs/cli), open the project log directory and filter by the response’s `x-blyp-trace-id` to isolate that request.
 
-**In production (NDJSON):**
+## Common questions
 
-```json
-{"level":"info","time":1710000000000,"msg":"GET /health","type":"http_request","method":"GET","url":"/health","statusCode":200,"responseTime":2}
-{"level":"info","time":1710000000001,"msg":"POST /checkout","type":"http_request","method":"POST","url":"/checkout","statusCode":200,"responseTime":143}
-```
+**What if the route throws?** Let the wrapper observe the failure. If you catch it yourself, log a safe reason and return a failure status. A cached response can skip the handler entirely, so use a dynamic route for per-request diagnostics.
+
+**How do I follow a failed request?** Use [request tracing](/docs/working-with-blyp/request-tracing) to correlate records. Group related decisions in a [structured event](/docs/structured-logs) and check [production delivery](/docs/working-with-blyp/production) before deploying.
+
+For a related workflow, see [SvelteKit](/docs/integrations/sveltekit) or [compare runtime options](/docs/guides/nodejs-bun-logging).
 
 ## Relevant types
 
