@@ -1,6 +1,6 @@
 ---
 title: "How to Implement Structured Logging and Request Tracing in HyperJS"
-description: "Trace a HyperJS order from a response header to a local log, group checkout events, test error paths and compare 14 recorded scenarios on Bun."
+description: "Trace a HyperJS order from a response header to a local log, group checkout events and handle failed requests on Bun."
 order: 5
 related: [/docs/integrations/hyperjs, /docs/structured-logs, /docs/guides/nodejs-bun-logging]
 ---
@@ -69,31 +69,6 @@ curl -i http://127.0.0.1:3142/health
 2. Find the checkout by its own ID. Both steps and `totalCents: 2500` belong to one 201 record. Passing the response to `emit` completes the group and suppresses the automatic access record.
 3. Zero items throws before the group starts. Expect a 400 and one error record. Hyper renders the response. Blyp records the failure unless you disable `logErrors`.
 4. Health returns 200 with a trace header but no automatic log. Path filters do not prevent code in a handler from writing explicit messages.
-
-## Compare against the local trace explorer
-
-For more failure cases, [start the pinned explorer](/docs/integrations/hyperjs#try-the-trace-explorer) and choose **Run all 14**. This is a separate [sample store](https://github.com/Blyphq/blyp/tree/v0.1.42/examples/hyperjs) on port 3141. Its checkout accepts JSON, and it enables a browser endpoint. Its customer and browser headers simulate identity locally. Never use them as proof of identity on a deployed service.
-
-These are the recorded results from a local run. Counts are records for the response trace ID. All 14 responses carried the expected trace header, including the filtered and rejected requests.
-
-| Explorer scenario | HTTP status | Records |
-| --- | --- | --- |
-| Order lookup | 200 | 2 |
-| Structured checkout | 201 | 1 |
-| Secret redaction | 200 | 2 |
-| Signed-in customer | 200 | 2 |
-| Ignored health check | 200 | 0 |
-| Invalid checkout | 400 | 1 |
-| Order conflict | 409 | 1 |
-| Access denied | 403 | 1 |
-| Unexpected error | 500 | 1 |
-| Missing route | 404 | 1 |
-| Wrong method | 405 | 1 |
-| Browser event | 204 | 1 |
-| Rejected event | 403 | 0 |
-| Malformed event | 400 | 0 |
-
-A 409 here is a typed conflict with an already shipped order. The 500 is an unexpected exception. A 404 or 405 can arrive before a handler runs, so searching only for handler messages misses those failures. A rejected browser event must leave no client record.
 
 ## Take the workflow to production
 

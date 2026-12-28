@@ -92,25 +92,6 @@ The example disables client logging. With the default configuration, Blyp accept
 
 This endpoint runs in Hyper’s [onNotFound hook](https://hyperjs.ai/docs/middleware), outside route middleware. Before accepting events, use `clientLogging.validate` to verify the request’s session or other credentials on the server. Returning `false` rejects the event with a 403. If you set `clientLogging.path`, configure the browser to send to the same path.
 
-## Try the trace explorer
-
-The [HyperJS demo](https://github.com/Blyphq/blyp/tree/v0.1.42/examples/hyperjs) runs locally with sample data. Use Bun 1.5 or later.
-
-```sh
-git clone --depth 1 --branch v0.1.42 https://github.com/Blyphq/blyp.git
-cd blyp
-bun install --frozen-lockfile
-bun run build
-cd examples/hyperjs
-bun install --frozen-lockfile
-bun run dev
-```
-
-Open [the local explorer](http://127.0.0.1:3141) and select **Run all 14**. Compare the order lookup with structured checkout, inspect redacted fields and see how rejected browser events appear. An expected error such as an order conflict passes when the status, trace header and log count match the scenario.
-
-
-In our local run the order returned 200 with two records. Checkout returned 201 with one group. Both a rejected event (403) and a malformed payload (400) wrote zero client records. [Compare all 14 recorded results](/docs/guides/hyperjs-logging#compare-against-the-local-trace-explorer). The sample customer header simulates a session for local testing only.
-
 ## Common questions
 
 **How do I add logging to HyperJS?** Install Core with Bun and call `.use(createLogger())` once before registering the routes on your root Hyper app.
