@@ -85,11 +85,11 @@ export function CopyCommand({
         window.setTimeout(() => setPressed(false), 1400);
       }}
       aria-label={`Copy ${command}`}
-      className={`group/copy inline-flex h-11 items-center gap-3 rounded-md border border-border-strong bg-card pl-4 pr-1.5 font-mono text-[0.8125rem] text-foreground shadow-xs transition-[border-color,box-shadow,transform] duration-200 ease-out-expo hover:border-foreground/25 hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${className}`}
+      className={`group/copy inline-flex max-w-full min-h-11 items-center gap-3 rounded-md border border-border-strong bg-card pl-4 pr-1.5 font-mono text-[0.8125rem] text-foreground shadow-xs transition-[border-color,box-shadow,transform] duration-200 ease-out-expo hover:border-foreground/25 hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${className}`}
     >
       <span className="select-none text-muted-foreground/60">{prompt}</span>
-      <span className="whitespace-nowrap">{command}</span>
-      <span className="relative ml-1 grid size-8 place-items-center overflow-hidden rounded-[5px] bg-muted text-muted-foreground transition-colors duration-200 group-hover/copy:bg-primary-soft group-hover/copy:text-primary-soft-foreground">
+      <span className="min-w-0 break-words text-left whitespace-normal">{command}</span>
+      <span className="relative ml-1 grid size-8 shrink-0 place-items-center overflow-hidden rounded-[5px] bg-muted text-muted-foreground transition-colors duration-200 group-hover/copy:bg-primary-soft group-hover/copy:text-primary-soft-foreground">
         <Copy
           className={`absolute size-3.5 transition-all duration-300 ease-out-expo ${pressed ? "-translate-y-5 opacity-0" : ""}`}
           aria-hidden

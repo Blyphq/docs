@@ -25,8 +25,8 @@ export function trackLink(event: MouseEvent) {
   } else if (dest.origin === location.origin) {
     if (path === "/docs/installation") {
       track(location.pathname.startsWith("/docs/guides") ? "guide_install_clicked" : "installation_clicked", { ...props, destination: "installation" });
-    } else if (path.startsWith("/docs/migrations/")) {
-      track("migration_guide_clicked", { ...props, destination: path.split("/")[3] });
+    } else if (path === "/docs/migrations" || path.startsWith("/docs/migrations/")) {
+      track("migration_guide_clicked", { ...props, destination: path.split("/")[3] ?? "migrations" });
     } else if (path.startsWith("/docs/integrations/")) {
       track("integration_clicked", { ...props, integration: path.split("/")[3] });
     }
