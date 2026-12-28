@@ -1,0 +1,53 @@
+---
+title: "Best Open-Source Logging Tools for Developers"
+description: "Choose an application logger, collector and storage backend for a JavaScript stack. Trace a sample order locally before setting up infrastructure."
+order: 1
+related: [/docs/guides/javascript-typescript-logging-libraries, /docs/connectors/otlp, /docs/cli]
+---
+
+# Best open-source logging tools for developers
+
+For one service on your laptop, start with a logger and a way to read its output. For several services, decide how to collect records and where to query them. A logger such as Blyp or Pino, the OpenTelemetry Collector and Grafana Loki can all be part of the same deployment.
+
+**Blyp project · Verified December 28, 2026** · Examples use `@blyp/core@0.1.42`, Node.js 24.18.0 and Bun 1.4.5.
+
+## Which tool belongs where?
+
+| Tool | Job | When to use it | License |
+| --- | --- | --- | --- |
+| [Blyp](https://github.com/Blyphq/blyp) | Write events and inspect them locally in Studio | You want one record explaining a request across multiple steps | MIT (Core) |
+| [Pino](https://github.com/pinojs/pino) | Write JSON from a Node.js service | Your platform already collects stdout | MIT |
+| [Winston](https://github.com/winstonjs/winston) | Format and route messages by transport | Your console and files need different formats or levels | MIT |
+| [LogTape](https://logtape.org/) | Give reusable libraries named logging categories | The consuming application should decide where messages go | MIT |
+| [OpenTelemetry Collector](https://github.com/open-telemetry/opentelemetry-collector) | Receive, process and forward telemetry | Several apps need the same routing or processing rules | Apache-2.0 |
+| [Grafana Loki](https://github.com/grafana/loki) | Store and query logs across services | Your team needs to find related events after a container disappears | AGPL-3.0 |
+
+## Can you find an order without a backend?
+
+Install `npm install @blyp/core@0.1.42` in an empty directory. Save this as `order.mjs` and run `node order.mjs` or `bun order.mjs`.
+
+```js
+import { logger } from "@blyp/core"
+
+const order = logger.child({ orderId: "ord_42" })
+order.info("stock reserved", { quantity: 2 })
+order.warning("payment delayed", { retry: 1 })
+await logger.flush()
+```
+
+Run `grep 'ord_42' logs/log.ndjson`. You should find two lines. Open [Studio](/docs/cli) with `npx @blyp/cli studio` from the same directory to inspect them. If your order has many concurrent attempts, add a distinct request ID to each attempt. An order ID alone cannot tell you which retry produced a warning.
+
+## How would the same investigation work across services?
+
+1. Use a [request adapter](/docs/integrations/hono) to obtain a trace ID. Propagate that identifier through your application and record it in each service.
+2. Configure the [Blyp OTLP connector](/docs/connectors/otlp) to send logs to the Collector's HTTP logs endpoint. Configure a logs pipeline with a receiver and an exporter following the [Collector configuration guide](https://opentelemetry.io/docs/collector/configuration/).
+3. To use Loki, configure the exporter's destination using [Loki's OTLP instructions](https://grafana.com/docs/loki/latest/send-data/otel/). Use stable labels such as service and environment. Keep order IDs in log fields or structured metadata to avoid creating a stream per order.
+4. Search for the two messages from the same order. Check timestamps, trace IDs and any redacted fields before switching production traffic.
+
+If a platform already collects stdout, check for duplicates before enabling direct export. A collector forwards data. Retention and querying depend on the backend.
+
+## Hosted or self-managed?
+
+Local files disappear when an ephemeral container is replaced. A managed service can take care of retention and access control. Running your own stack gives you control of storage and deployment while leaving upgrades, backups and on-call work with your team. [Object storage](/docs/s3) can serve an archive if you only need occasional reads.
+
+[Compare seven JavaScript loggers](/docs/guides/javascript-typescript-logging-libraries), [try a failed checkout](/docs/guides/pino-vs-winston-vs-blyp) or [install Blyp](/docs/installation).

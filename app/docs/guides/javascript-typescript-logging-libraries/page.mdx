@@ -1,0 +1,74 @@
+---
+title: "Best JavaScript and TypeScript Logging Libraries"
+description: "Compare Blyp, Pino, Winston, LogTape, LogLayer, tslog and Bunyan by runtime, types, framework support and how you inspect output."
+order: 2
+related: [/docs/guides/pino-vs-winston-vs-blyp, /docs/structured-logs, /docs/integrations]
+---
+
+# Best JavaScript and TypeScript logging libraries
+
+Choose Pino for JSON on stdout, Winston for per-destination formatting and Blyp for request-level event grouping with local inspection. Library authors may prefer LogTape. For an existing application, look first at how much of your current pipeline you can keep.
+
+**Blyp project · December 28, 2026** · We maintain Blyp. The examples use Core 0.1.42, Node.js 24.18.0, Bun 1.4.5 and TypeScript 5.9.3. Other capabilities below come from the linked projects. We did not benchmark speed.
+
+## Which libraries fit my runtime?
+
+All seven expose JavaScript APIs and support structured data. These are documented paths to try, not an exhaustive list of runtime guarantees.
+
+| Library | TypeScript | Server and browser | Framework entry point to evaluate |
+| --- | --- | --- | --- |
+| [Blyp](https://github.com/Blyphq/blyp) | Bundled declarations | Node.js, Bun and a separate browser client | [HyperJS on Bun](/docs/integrations/hyperjs), [Hono](/docs/integrations/hono), [Next.js](/docs/integrations/nextjs) |
+| [Pino](https://github.com/pinojs/pino) | Bundled declarations | Node.js, [browser options](https://github.com/pinojs/pino/blob/main/docs/browser.md) | [pino-http](https://github.com/pinojs/pino-http) for HTTP |
+| [Winston](https://github.com/winstonjs/winston) | Bundled declarations | Node.js, browser builds need compatible transports | Add a logger to your server middleware |
+| [LogTape](https://github.com/dahlia/logtape) | Bundled declarations | Node.js, Bun, Deno, browsers and edge | [Hono and Fastify integrations](https://logtape.org/manual/integrations) |
+| [LogLayer](https://github.com/loglayer/loglayer) | Bundled declarations | Node.js, Bun, Deno and browsers, depending on transport | [Hono](https://loglayer.dev/integrations/hono.html) |
+| [tslog](https://github.com/fullstack-build/tslog) | Bundled declarations | Node.js, Bun, browsers and workers | Create a child logger in the handler |
+| [Bunyan](https://github.com/trentm/node-bunyan) | [Separate types](https://www.npmjs.com/package/@types/bunyan) | Node.js and documented browser bundling | Bind request fields with `child()` |
+
+## What will I see when debugging locally?
+
+| Library | Configure | Structured output and local inspection | License of npm package |
+| --- | --- | --- | --- |
+| Blyp | Project config and adapter options | Group steps, write NDJSON and inspect in Studio | MIT |
+| Pino | Logger options, child bindings, transports | JSON lines, optionally use [pino-pretty](https://github.com/pinojs/pino-pretty) | MIT |
+| Winston | Format pipeline and transports | JSON files and a separately formatted console | MIT |
+| LogTape | Categories, filters and sinks | Select just the subsystem of interest with a console sink | MIT |
+| LogLayer | Metadata, plugins and transport | Send the same call to a console or existing logger | MIT |
+| tslog | Logger settings and sub-loggers | Pretty terminal output or structured JSON | MIT |
+| Bunyan | Named streams and serializers | Pipe JSON to the Bunyan CLI for local reading | MIT |
+
+A server logger's file transport needs a writable filesystem. In the browser, choose a browser-specific build or [forward selected events](/docs/integrations/client) to a validated endpoint.
+
+## Can I start with plain JavaScript?
+
+Yes. Run `npm install @blyp/core@0.1.42`. Save the following as `delivery.mjs` and run `node delivery.mjs`.
+
+```js
+import { logger } from "@blyp/core"
+
+logger.info("parcel dispatched", { parcelId: "p_17", attempt: 1 })
+await logger.flush()
+```
+
+Look for `p_17` in `logs/log.ndjson`. Both IDs and attempt numbers stay available as fields.
+
+## What does TypeScript add?
+
+A typed function can enforce your service's event shape at each call site. Save this as `delivery.mts`. Run `bun delivery.mts` or type-check it with your project compiler before running it.
+
+```ts
+import { logger } from "@blyp/core"
+
+type Delivery = { parcelId: string; attempt: number }
+function dispatched(event: Delivery) {
+  logger.info("parcel dispatched", event)
+}
+dispatched({ parcelId: "p_17", attempt: 1 })
+await logger.flush()
+```
+
+Passing `"1"` as the attempt fails type checking. Validate incoming JSON separately because the type disappears at runtime.
+
+## When should I change libraries?
+
+Keep your existing pipeline if you can already answer which request failed, which fields went to each destination and whether a retry succeeded. If reconstructing that sequence takes too many searches, try [grouping steps](/docs/structured-logs) on one route. Use [the same failed checkout](/docs/guides/pino-vs-winston-vs-blyp) to compare output, then [install the adapter for your project](/docs/installation).

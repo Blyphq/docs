@@ -1,0 +1,109 @@
+---
+title: "Pino vs Winston vs Blyp — Choosing a JavaScript Logger"
+description: "Run a paid order and a declined card through Pino, Winston and Blyp. Check severity, context and destinations before migrating."
+order: 4
+related: [/docs/migrations/pino, /docs/migrations/winston, /docs/structured-logs]
+---
+
+# Pino vs Winston vs Blyp — Choosing a JavaScript logger
+
+Pick [Pino](https://github.com/pinojs/pino) for direct JSON logging, [Winston](https://github.com/winstonjs/winston) for different formats and thresholds per destination, or [Blyp](https://github.com/Blyphq/blyp) to collect several steps into one request record. Before changing a logger, compare what happens when a payment fails.
+
+**Blyp project · Verified December 28, 2026** · We maintain Blyp, which uses Pino internally. We ran this example on Node.js 24.18.0 and Bun 1.4.5.
+
+## What changes in application code?
+
+| Task | Pino 9.14.0 | Winston 3.19.0 | Blyp Core 0.1.42 |
+| --- | --- | --- | --- |
+| Install individually with npm | `npm i pino@9.14.0` | `npm i winston@3.19.0` | `npm i @blyp/core@0.1.42` |
+| Log one event | `log.info(fields, message)` | `log.info(message, fields)` | `logger.info(message, fields)` |
+| Attach request context | Bind fields with `child()` | Use `child()` or default metadata | Use the request logger from a [framework adapter](/docs/integrations) |
+| Record an exception | Pass an `err` object and choose a level | Configure error formatting, including stack if required | Use the [error helpers](/docs/errors) and verify the emitted record |
+| Send output | stdout or a [transport](https://github.com/pinojs/pino/blob/main/docs/transports.md) | Combine file and console transports | Files, database and optional [connectors](/docs/connectors) |
+| Inspect an HTTP request | Try [pino-http](https://github.com/pinojs/pino-http) and pretty output | Add middleware and a development console format | Use [HyperJS](/docs/integrations/hyperjs) or [Express](/docs/integrations/express) and Studio |
+
+## What happens when a checkout returns HTTP 402?
+
+We simulated one paid order and one declined card. We used an info call for Pino and Winston and started a Blyp structured event at info level. We passed the outcome as the final status to Blyp. Here are the fields we observed on both runtimes.
+
+| API used | Paid, 200 | Declined, 402 | Where we inspected the record |
+| --- | --- | --- | --- |
+| Pino `info()` | `level: 30` | `level: 30` | JSON on stdout |
+| Winston `info()` | `level: "info"` | `level: "info"` | JSON on the console transport |
+| Blyp `createStructuredLog().emit()` | `level: "info"` | `level: "error"`, `error.code: 402` | Local NDJSON file |
+
+**Why this matters** — If a card decline is an expected business outcome, an alert that counts every error could page someone for a routine decline. In this example, Pino and Winston treat the status as data. Blyp's structured event uses the final status when setting severity. Decide which outcomes should trigger an alert and test those filters with a sample event before migrating.
+
+We deliberately compared three ways of recording an outcome. You can set levels explicitly in Pino and Winston, and Blyp also has a [plain logger](/docs/basic-usage). This experiment covers the calls below. Throughput and framework middleware behavior are outside its scope.
+
+## Run the comparison locally
+
+We used Node.js 24.18.0 and Bun 1.4.5 on macOS on December 28, 2026. In an empty directory, [install the packages](/docs/installation) at the tested versions below.
+
+```sh
+npm init -y
+npm install @blyp/core@0.1.42 pino@9.14.0 winston@3.19.0
+```
+
+Save this as `checkout.mjs`. It uses synthetic orders and makes no payment requests.
+
+```js
+import pino from "pino"
+import winston from "winston"
+import { createStructuredLog } from "@blyp/core"
+
+const direct = pino()
+const routed = winston.createLogger({
+  format: winston.format.json(),
+  transports: [new winston.transports.Console()]
+})
+
+for (const status of [200, 402]) {
+  const orderId = "ord_" + status
+  const result = status === 200 ? "paid" : "card_declined"
+
+  direct.info({ orderId, status, result }, "checkout")
+  routed.info("checkout", { orderId, status, result })
+
+  const event = createStructuredLog("checkout", { level: "info" })
+  event.set({ orderId })
+  event.info("payment attempted")
+  event.set({ result })
+  event.emit({ status, message: "checkout" })
+}
+```
+
+Run either command from the project directory. Each run appends two Blyp events to the combined log file.
+
+```sh
+NODE_ENV=production node checkout.mjs
+# Or run the same file with Bun
+NODE_ENV=production bun checkout.mjs
+```
+
+Look for `ord_402` in the terminal and in `logs/log.ndjson`. The [Blyp structured log](/docs/structured-logs) keeps the intermediate payment attempt inside the final event. These are selected fields from the file, with timestamps and call-site details omitted.
+
+```json
+{
+  "message": "checkout",
+  "level": "error",
+  "orderId": "ord_402",
+  "result": "card_declined",
+  "groupId": "checkout",
+  "status": 402,
+  "events": [{ "level": "info", "message": "payment attempted" }],
+  "error": { "message": "HTTP 402", "code": 402, "type": "HttpError" }
+}
+```
+
+## Can I use a local log viewer without sending logs to a hosted service?
+
+Yes. The Blyp example writes [NDJSON files](/docs/file-logging) in your project. Run `bunx @blyp/cli studio` from that directory to open [Blyp Studio](/docs/cli). Search for the declined order ID and inspect its nested payment attempt. Local file viewing works without a hosted log backend.
+
+## Should I replace Pino or Winston?
+
+Keep your existing logger if your team already gets the right fields and severity, your transports work, and you can reconstruct a request easily. Blyp itself [uses Pino](https://github.com/Blyphq/blyp/blob/main/package.json). The reason to try Blyp is the workflow around those records, especially when request details arrive across multiple steps.
+
+For a trial, pick a single route. Run a success, an expected failure and an unexpected exception. Check the request ID, severity, sensitive fields, destination and alert behavior for each case. Then use the [Pino migration guide](/docs/migrations/pino) or [Winston migration guide](/docs/migrations/winston) to map your existing setup.
+
+[Compare more JavaScript libraries](/docs/guides/javascript-typescript-logging-libraries) or [install Blyp](/docs/installation) to test a single route.

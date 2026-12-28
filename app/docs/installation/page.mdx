@@ -47,6 +47,10 @@ pnpm add @blyp/core@latest
 yarn add @blyp/core@latest
 ```
 
+## Check your first local log
+
+From the project root, run `node --input-type=module -e 'import {logger} from "@blyp/core"; logger.info("first record"); await logger.flush()'`. Check `logs/log.ndjson` before configuring cloud delivery. If you use Bun, run the same JavaScript with `bun -e`. [Try structured events](/docs/structured-logs) or [choose a framework](/docs/integrations).
+
 ## Connect to Blyp Cloud
 
 Create a project in [Blyp Cloud](https://cloud.blyp.dev) and copy its project key from Settings.
@@ -81,7 +85,7 @@ Long-running servers flush automatically. Await `logger.flush()` before a short-
 ## Runtime and language requirements
 
 - Bun `1.2+` or Node.js `18+`
-- TypeScript `5+`
+- TypeScript `5+` for typed projects. Plain JavaScript runs without a TypeScript build step.
 
 [Eve tracing](/docs/ai/eve) requires Node.js `24+`, Eve `~0.80.1`, and AI SDK `^7.0.137`. These requirements apply to the Eve integration.
 

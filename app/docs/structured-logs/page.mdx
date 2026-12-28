@@ -5,7 +5,55 @@ icon: "logs"
 order: 4
 ---
 
-# Structured Logs
+# Structured logging in JavaScript and TypeScript
+
+Structured logging gives each fact a field. A line such as `checkout failed after retry` needs parsing before you can count attempts. An event with `orderId`, `attempt` and `status` can be filtered directly. JSON is one format for storing those fields.
+
+**Blyp project · Verified December 28, 2026** · Core 0.1.42, Node.js 24.18.0, Bun 1.4.5 and TypeScript 5.9.3.
+
+## How do I record one checkout in JavaScript?
+
+Run `npm install @blyp/core@0.1.42`, save this as `checkout.mjs` and run `node checkout.mjs`. The order may be retried, so use a separate ID per request.
+
+```js
+import { createStructuredLog, logger } from "@blyp/core"
+
+const attempt = createStructuredLog("payment", {
+  orderId: "ord_42",
+  requestId: "req_008"
+})
+attempt.info("stock reserved")
+attempt.set({ attempt: 2, reason: "card_declined" })
+attempt.emit({ status: 402, message: "payment declined" })
+await logger.flush()
+```
+
+Search `logs/log.ndjson` for `req_008`. The nested event describes the reservation, while the final status and reason explain the decline. Check [how alert levels differ](/docs/guides/pino-vs-winston-vs-blyp) before counting every decline as an outage.
+
+## How do I type the outcome?
+
+Save this as `result.mts` and run `bun result.mts`. A union restricts the states your application can record.
+
+```ts
+import { createStructuredLog, logger } from "@blyp/core"
+
+type Outcome = { status: 200; result: "paid" } | { status: 402; result: "declined" }
+function finish(orderId: string, outcome: Outcome) {
+  const event = createStructuredLog("checkout", { orderId })
+  event.set({ result: outcome.result })
+  event.emit({ status: outcome.status, message: "checkout" })
+}
+finish("ord_42", { status: 200, result: "paid" })
+await logger.flush()
+```
+
+## Which fields belong in a production event?
+
+Use an allowlist for order IDs, failure codes and timings. Leave payment details and raw request headers out. Configure [redaction](/docs/configuration) and verify the final file and each destination with synthetic data. Follow [the request trace](/docs/working-with-blyp/request-tracing) to connect a failed checkout with other services.
+
+In a [HyperJS handler](/docs/integrations/hyperjs), use `ctx.blypLog.createStructuredLog("checkout")` and finish with `log.emit({ response })` on that instance. The grouped event replaces the automatic HTTP entry. [Install the appropriate server adapter](/docs/installation) and verify how your framework completes requests.
+
+## When should I group events?
 
 Use `createStructuredLog()` when multiple log lines belong to one logical unit of work and you want one final structured payload.
 

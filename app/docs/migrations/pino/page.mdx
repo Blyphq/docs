@@ -30,6 +30,10 @@ serializers, not from the base logger call.
 
 If your current app starts with `pino()` and layers on `child()`, `pino-http`, or transport configuration later, Blyp gives you a broader system: shared root logging, framework adapters, built-in structured batching, file logging, connector delivery, and support beyond the classic Node.js server boundary.
 
+## Check parity on one route
+
+Compare [a successful order and a decline](/docs/guides/pino-vs-winston-vs-blyp), then use the [installation guide](/docs/installation) and your [framework adapter](/docs/integrations). Match destination, severity and redacted fields in [configuration](/docs/configuration) before removing your old logger. Keep a rollback path until representative events reach every destination.
+
 ## Why Blyp can be better than Pino
 
 - Pino is excellent for fast JSON logging, but Blyp is designed as a fuller runtime logging system rather than only a core logger plus surrounding packages.

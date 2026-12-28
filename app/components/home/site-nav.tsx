@@ -12,6 +12,7 @@ import { adapterCount } from "@/lib/integrations";
 
 const links = [
   { href: "/docs", label: "Docs", hint: "Guides, API, and recipes" },
+  { href: "/docs/guides", label: "Guides", hint: "Choose and test a logger" },
   { href: "/docs/integrations", label: "Integrations", hint: `${adapterCount} frameworks & runtimes` },
   { href: "/docs/connectors", label: "Connectors", hint: "PostHog, Sentry, OTLP…" },
   { href: "/docs/skills", label: "Skills", hint: "Instructions for coding agents" },
