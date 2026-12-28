@@ -1,15 +1,23 @@
+import pageHistory from "./page-history.cjs";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 // The docs framework scans source files at runtime. Workers provide a writable
 // /tmp filesystem scoped to each request, so bundle those sources with the app.
+const dates = pageHistory();
 const files = {};
 async function collect(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const filename = path.join(directory, entry.name);
     if (entry.isDirectory()) await collect(filename);
     else if (/\.(mdx?|tsx?|json)$/.test(entry.name)) {
-      files[filename] = await readFile(filename, "utf8");
+      const content = await readFile(filename, "utf8");
+      const route = filename.slice(3, -9).replace("/release-notes/", "/changelog/");
+      const date = filename.endsWith("/page.mdx") && dates[route];
+      // Preserve Git dates in raw agent sources when the Worker recreates files.
+      files[filename] = date && !/^lastmod:/m.test(content)
+        ? content.replace(/^---\r?\n/, `---\nlastmod: "${date}"\n`)
+        : content;
     }
   }
 }

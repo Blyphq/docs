@@ -1,3 +1,4 @@
+import { pageInfo, dates, product } from "./lib/seo";
 import { defineDocs } from "@farming-labs/docs";
 import { fumadocs } from "@farming-labs/theme/default";
 import {
@@ -92,8 +93,7 @@ export default defineDocs({
     enabled: true,
     baseUrl: "https://www.blyp.dev",
     siteTitle: "Blyp Docs",
-    siteDescription:
-      "Implementation documentation for Blyp logging, tracing, connectors, databases, frameworks, and AI SDKs.",
+    siteDescription: product,
     sections: [
       {
         title: "Getting started",
@@ -138,7 +138,10 @@ export default defineDocs({
     ],
   },
   sitemap: {
+    ...{ pageInfo },
     enabled: true,
+    xml: { includeLastmod: Object.keys(dates).length > 0 },
+    markdown: { includeLastmod: Object.keys(dates).length > 0 },
     baseUrl: "https://www.blyp.dev",
   },
   robots: {
@@ -281,8 +284,7 @@ export default defineDocs({
   },
   metadata: {
     titleTemplate: "%s | Blyp Docs",
-    description:
-      "Documentation for Blyp, a runtime-adaptive logger for Bun, Node.js, and modern TypeScript frameworks.",
+    description: product,
   },
   themeToggle: {
     enabled: true,

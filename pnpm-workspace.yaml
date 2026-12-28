@@ -5,3 +5,5 @@ allowBuilds:
   workerd: true
 patchedDependencies:
   '@farming-labs/docs@0.2.111': patches/@farming-labs__docs@0.2.111.patch
+  '@farming-labs/theme@0.2.111': patches/@farming-labs__theme@0.2.111.patch
+  '@farming-labs/next@0.2.111': patches/@farming-labs__next@0.2.111.patch

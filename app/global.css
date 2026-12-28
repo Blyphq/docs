@@ -753,3 +753,11 @@
     color 160ms ease,
     border-color 160ms ease;
 }
+
+/* Use the same changelog article at both sizes. The mobile summary shows
+   the version and date above the story instead of in the timeline. */
+@media (width < 768px) {
+  .fd-changelog-desktop-grid.blyp-changelog-entry { display: block; }
+  .blyp-changelog-entry > :nth-child(-n+2),
+  .blyp-changelog-entry > :last-child > time { display: none; }
+}

@@ -63,3 +63,15 @@ The landing page lives at `/`, and documentation lives under `app/docs/`.
 pnpm build
 pnpm check:examples
 ```
+
+## Search and discovery checks
+
+After a Cloudflare build, run `pnpm exec wrangler dev --local --port 8787` and run
+`node scripts/validate-seo.mjs` in another terminal. Set `SITE_URL` to use an existing
+preview. Use the www host in local mode so the apex redirect does not leave the preview.
+
+The Git history map in `scripts/page-history.cjs` is embedded at build time. Without full history,
+unknown dates are omitted. The theme patch passes this map through to the existing HTML,
+Markdown, MCP and sitemap generators and keeps navigation labels independent of page titles.
+It also avoids rendering every article twice in Suspense. The Next patch uses a single
+changelog article for mobile and desktop. Recheck these hooks when upgrading Farming Labs.
