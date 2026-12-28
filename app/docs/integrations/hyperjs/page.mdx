@@ -1,0 +1,103 @@
+---
+title: "HyperJS"
+description: "Trace HyperJS requests on Bun, log errors and group handler events into a single Blyp record."
+icon: "code"
+order: 17
+---
+
+# HyperJS
+
+Use `@blyp/core/hyperjs` to follow a request from the response header to the logs your handler writes. The plugin runs on Bun and requires `@blyp/core` 0.1.42 or later.
+
+## Add the plugin
+
+From an existing [Hyper project](https://hyperjs.ai/docs), install Blyp. Hyper generates `@hyper/core` inside your project.
+
+```sh
+bun add @blyp/core
+```
+
+Register the plugin once on the root app. The module declaration gives TypeScript the three fields Blyp adds to `ctx`. If you use a custom Hyper alias, change it in both the import and the declaration.
+
+```ts
+// src/app.ts
+import { Hyper, ok } from "@hyper/core";
+import { createLogger, type HyperLoggerContext } from "@blyp/core/hyperjs";
+
+declare module "@hyper/core" {
+  interface AppContext extends HyperLoggerContext {}
+}
+
+export default new Hyper()
+  .use(createLogger({
+    clientLogging: false,
+    ignorePaths: ["/health"],
+    customProps: ({ route }) => ({ route: route?.path }),
+  }))
+  .get("/health", "ok")
+  .get("/orders/:id", ({ ctx, params }) => {
+    ctx.blypLog.info("Order loaded", { orderId: params.id });
+    return ok({ id: params.id, traceId: ctx.blypTraceId });
+  });
+```
+
+## Check a trace
+
+Start the app and make these requests. Adjust the port if your app uses a different one.
+
+```sh
+curl -i http://localhost:3000/orders/1042
+curl -i http://localhost:3000/health
+curl -i http://localhost:3000/missing
+```
+
+| Request | What to look for |
+| --- | --- |
+| `GET /orders/1042` | The `x-blyp-trace-id` header matches `traceId` in the body. Search for that ID to find both the “Order loaded” event and the automatic HTTP record. |
+| `GET /health` | The response still has a trace header. The path filter skips the automatic record. |
+| `GET /missing` | Hyper returns a 404. Blyp records the error even though no route handler ran. |
+
+The HTTP record includes the method, pathname without the query string, final status and elapsed time. For a timing measurement inside a handler, subtract `ctx.blypStartTime` from `performance.now()`.
+
+## Group events in one record
+
+Replace the order handler body with the following code to capture multiple steps in a single structured record.
+
+```ts
+const log = ctx.blypLog.createStructuredLog("order.lookup", { orderId: params.id });
+log.info("Order found");
+const response = ok({ id: params.id, traceId: ctx.blypTraceId });
+log.success("Order loaded");
+log.emit({ response });
+return response;
+```
+
+Calling `emit()` replaces the automatic HTTP record for this request. Helpers called from the handler can also import `createStructuredLog` from `@blyp/core` and share the same request trace.
+
+## Control access and error logs
+
+- Use `includePaths` and `ignorePaths` to filter automatic request and error logs.
+- Set `autoLogging: false` to skip ordinary access logs. Thrown errors and responses with a status of 400 or higher, including 405s, are controlled separately by `logErrors`. Hyper formats the response body.
+- If your template already registers `@hyper/log`, remove it to avoid duplicate access logs or set both `autoLogging` and `logErrors` to `false` to keep only explicit Blyp events.
+
+## Receive browser events
+
+The example disables client logging. With the default configuration, Blyp accepts [browser events](/docs/integrations/client) on unmatched `POST /inngest` requests. An explicit matching application route takes priority.
+
+This endpoint runs in Hyper’s [onNotFound hook](https://hyperjs.ai/docs/middleware), outside route middleware. Before accepting events, use `clientLogging.validate` to verify the request’s session or other credentials on the server. Returning `false` rejects the event with a 403. If you set `clientLogging.path`, configure the browser to send to the same path.
+
+## Try the trace explorer
+
+The [HyperJS demo](https://github.com/Blyphq/blyp/tree/v0.1.42/examples/hyperjs) runs locally with sample data. Use Bun 1.5 or later.
+
+```sh
+git clone --depth 1 --branch v0.1.42 https://github.com/Blyphq/blyp.git
+cd blyp
+bun install --frozen-lockfile
+bun run build
+cd examples/hyperjs
+bun install --frozen-lockfile
+bun run dev
+```
+
+Open [the local explorer](http://127.0.0.1:3141) and select **Run all 14**. Compare the order lookup with structured checkout, inspect redacted fields and see how rejected browser events appear. An expected error such as an order conflict passes when the status, trace header and log count match the scenario.

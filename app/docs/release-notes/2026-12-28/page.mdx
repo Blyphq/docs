@@ -1,0 +1,19 @@
+---
+title: "Trace HyperJS requests with Blyp"
+description: "Connect handler events to HTTP responses and explore 14 scenarios in a local Hyper app."
+authors: ["Blyp"]
+version: "v0.1.42"
+tags: ["core", "hyperjs", "bun"]
+---
+
+## Follow a request through Hyper
+
+With `@blyp/core` 0.1.42, register `createLogger()` from `@blyp/core/hyperjs` on your root Hyper app. Use the response’s `x-blyp-trace-id` header to find the HTTP record and the events your handler wrote with `ctx.blypLog`.
+
+Follow the [HyperJS setup guide](/docs/integrations/hyperjs) or run the [local trace explorer](https://github.com/Blyphq/blyp/tree/v0.1.42/examples/hyperjs) to try 14 scenarios, including validation failures, redaction and browser events.
+
+## Other SDK changes
+
+- Structured logs retain the request context across SDK entry points.
+- Framework logs respect custom redaction keys.
+- The packaged HTTP, Better Stack and Databuddy connectors load correctly. Flushing the HTTP connector waits for pending sends.

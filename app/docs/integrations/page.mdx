@@ -22,6 +22,7 @@ Blyp integrations cover browser logging, mobile transport, and server-side adapt
 | Elysia | `@blyp/core/elysia` | `createLogger()` | `ctx.log` |
 | Expo | `@blyp/core/expo` | `createExpoLogger()` | returned logger instance in the Expo app |
 | Hono | `@blyp/core/hono` | `createLogger()` | `context.get("blypLog")` |
+| HyperJS | `@blyp/core/hyperjs` | `createLogger()` | `ctx.blypLog` |
 | Express | `@blyp/core/express` | `createLogger()` | `req.blypLog` |
 | Fastify | `@blyp/core/fastify` | `createLogger()` | `request.blypLog` |
 | NestJS | `@blyp/core/nestjs` | `createLogger()` + `BlypModule.forRoot()` | `req.blypLog` and root `logger` |
@@ -73,6 +74,7 @@ Pick an integration page below for the exact wiring:
 - [Elysia](/docs/integrations/elysia)
 - [Expo](/docs/integrations/expo)
 - [Hono](/docs/integrations/hono)
+- [HyperJS](/docs/integrations/hyperjs)
 - [Express](/docs/integrations/express)
 - [Fastify](/docs/integrations/fastify)
 - [NestJS](/docs/integrations/nestjs)
