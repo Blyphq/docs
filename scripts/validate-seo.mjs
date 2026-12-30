@@ -29,6 +29,13 @@ check(paths.size === urls.length, "Duplicate sitemap URL");
 for (const path of ["/", "/docs", "/docs/changelog", "/docs/integrations/hyperjs", ...guides]) {
   check(paths.has(path), "Missing " + path);
 }
+const retired = "/docs/guides/hyperjs-logging";
+check(!paths.has(retired), "Retired guide in sitemap");
+for (const suffix of ["", ".md"]) {
+  const res = await fetch(base + retired + suffix, { redirect: "manual" });
+  const target = new URL(res.headers.get("location") ?? "", base);
+  check(res.status === 308 && target.pathname === "/docs/guides/monorepo" + suffix, "Guide redirect " + suffix);
+}
 const indexes = await Promise.all(["/sitemap.md", "/docs/sitemap.md", "/.well-known/sitemap.md", "/llms.txt", "/llms-full.txt", "/docs/guides/llms.txt"].map(async path => [path, await read(path)]));
 for (const [route, body] of indexes) {
   for (const path of guides) {
@@ -46,7 +53,7 @@ const nav = await navigation.text();
 for (const path of [...guides, "/docs/integrations/hyperjs"]) {
   check(navigation.ok && nav.includes(path), "Missing from MCP " + path);
 }
-for (const [query, path] of [["HyperJS", "/docs/guides/hyperjs-logging"], ["Pino", "/docs/guides/pino-vs-winston-vs-blyp"]]) {
+for (const [query, path] of [["monorepo", "/docs/guides/monorepo"], ["HyperJS", "/docs/integrations/hyperjs"], ["Pino", "/docs/guides/pino-vs-winston-vs-blyp"]]) {
   const results = JSON.parse(await read("/api/search?query=" + query));
   check(results.some(hit => hit.url.split("#")[0] === path), "Missing search result " + path);
 }

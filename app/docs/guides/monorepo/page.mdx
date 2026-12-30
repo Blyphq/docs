@@ -1,0 +1,140 @@
+---
+title: "Using Blyp in a Monorepo"
+description: "Share a logger across npm workspaces, keep each app’s logs separate and follow a job from a Node.js API to a background worker."
+order: 5
+related: [/docs/configuration, /docs/file-logging, /docs/cli, /docs/structured-logs]
+---
+
+# Using Blyp in a monorepo
+
+An API accepts an order, but the confirmation email never arrives. Did the API queue the job? Did the worker pick it up? Give both processes the same `jobId` and a different `service` field so you can find both sides of the handoff.
+
+Keep the shared logging code in `packages/logging`. Start each app from its own workspace. Blyp looks for [configuration](/docs/configuration) in the process’s working directory and writes to `logs/log.ndjson` there by default.
+
+**Blyp project · Verified December 30, 2026** · Core 0.1.42, Node.js 24.18.0 and npm 10.9.8.
+
+## Set up the workspaces
+
+This example uses two short scripts to simulate a job handoff. You can run it locally without a queue, email provider or Cloud account. In an existing monorepo, merge the relevant fields into your manifests and keep your existing scripts.
+
+Create these directories from the repository root.
+
+```sh
+mkdir -p apps/api apps/worker packages/logging
+```
+
+**`package.json`**
+
+```json
+{
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"]
+}
+```
+
+**`packages/logging/package.json`**
+
+```json
+{
+  "name": "@shop/logging",
+  "version": "1.0.0",
+  "private": true,
+  "exports": "./index.mjs",
+  "dependencies": { "@blyp/core": "0.1.42" }
+}
+```
+
+**`apps/api/package.json`**
+
+```json
+{
+  "name": "@shop/api",
+  "private": true,
+  "scripts": { "start": "node index.mjs" },
+  "dependencies": { "@shop/logging": "1.0.0" }
+}
+```
+
+**`apps/worker/package.json`**
+
+```json
+{
+  "name": "@shop/worker",
+  "private": true,
+  "scripts": { "start": "node index.mjs" },
+  "dependencies": { "@shop/logging": "1.0.0" }
+}
+```
+
+Run `npm install` once at the root. npm links the local `@shop/logging` workspace into both apps. Only the shared package imports Core here. If the API also imports a [framework adapter](/docs/integrations) such as `@blyp/core/express`, declare Core in the API’s dependencies too.
+
+## Set the destination in each app
+
+Create `apps/api/blyp.config.json` and `apps/worker/blyp.config.json` with the same contents. If an app already has a config, edit that file instead. You can change the worker’s destination later without touching the API.
+
+```json
+{ "destination": "file", "level": "info", "pretty": false }
+```
+
+## Share the event format
+
+**`packages/logging/index.mjs`**
+
+```js
+import { createStructuredLog, logger } from "@blyp/core"
+
+export function logJob(service, jobId, message) {
+  if (!jobId) throw new Error("Pass a job ID")
+  const event = createStructuredLog("order.confirmation", { service, jobId })
+  event.emit({ message })
+}
+
+export const flush = () => logger.flush()
+```
+
+**`apps/api/index.mjs`**
+
+```js
+import { logJob, flush } from "@shop/logging"
+
+const jobId = process.argv[2]
+logJob("api", jobId, "Confirmation queued")
+await flush()
+```
+
+**`apps/worker/index.mjs`**
+
+```js
+import { logJob, flush } from "@shop/logging"
+
+const jobId = process.argv[2]
+logJob("worker", jobId, "Confirmation picked up")
+await flush()
+```
+
+Each script awaits `flush()` before it exits. In a long-running service, flush during graceful shutdown. In a real queue, include `jobId` in the job payload and log “Confirmation queued” after the queue accepts it. The worker reads that same ID from the payload.
+
+## Find both records
+
+Run these commands from the root. npm starts each script in its workspace, so the two processes write to separate files.
+
+```sh
+npm start --workspace=apps/api -- job_42
+npm start --workspace=apps/worker -- job_42
+grep -H 'job_42' apps/*/logs/log.ndjson
+```
+
+| File | Service | Message |
+| --- | --- | --- |
+| `apps/api/logs/log.ndjson` | `api` | Confirmation queued |
+| `apps/worker/logs/log.ndjson` | `worker` | Confirmation picked up |
+
+If you only see the API record, check whether the worker received `job_42`. If both records appear, investigate what happened after pickup. Neither record confirms email delivery.
+
+To browse one app in [Studio](/docs/cli), run `npx @blyp/cli studio ./apps/worker` from the root and search for `job_42`. Use `./apps/api` for the other side.
+
+## Keep settings local to each app
+
+- **Logs appear at the repository root.** Running `node apps/api/index.mjs` from the root keeps that directory as the working directory. Use the workspace command above or start the process inside `apps/api`. Check `process.cwd()` if your task runner changes directories.
+- **An app ignores your settings.** Check for `blyp.config.*` inside that app’s working directory. A config in `packages/logging` only applies when the process starts there. Keep generated logs and local credentials out of Git.
+- **You want one place to search.** Follow [Cloud setup](/docs/cli#connect-an-application-to-blyp-cloud) in each server workspace. Choose the same project for a shared view or separate projects for different access boundaries. Merge the [Cloud settings](/docs/configuration#blyp-cloud) into each existing config and load the ingestion key in that app’s server environment. With the Cloud destination, search for `job_42` in Cloud instead of the local files.

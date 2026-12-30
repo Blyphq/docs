@@ -1,9 +1,9 @@
 // Check the actual published fences in an isolated project with the published
 // SDK. The migration fixtures independently use the repository's older SDK.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import assert from "node:assert/strict";
 
 const root = mkdtempSync(join(tmpdir(), "blyp-guides-"));
@@ -14,7 +14,6 @@ try {
   writeFileSync(join(root, "package.json"), '{"private":true}');
   const packages = resolve(process.env.GUIDE_MODULES ?? join(root, "node_modules"));
   if (process.env.GUIDE_MODULES) {
-    const { symlinkSync } = await import("node:fs");
     symlinkSync(packages, join(root, "node_modules"), "dir");
   } else {
     run("npm", ["install", "--legacy-peer-deps", "--no-audit", "--no-fund", "--ignore-scripts", "@blyp/core@0.1.42",
@@ -23,6 +22,28 @@ try {
   for (const [name, version] of Object.entries({ "@blyp/core": "0.1.42", pino: "9.14.0", winston: "3.19.0" })) {
     assert.equal(JSON.parse(readFileSync(join(packages, name, "package.json"))).version, version);
   }
+  // Exercise the workspace scripts with the same pinned SDK as the single-file examples.
+  const repo = join(root, "shop");
+  const guide = readFileSync("app/docs/guides/monorepo/page.mdx", "utf8");
+  for (const [, path, code] of guide.matchAll(/^\*\*`([\w./-]+)`\*\*\n\n```(?:json|js)\n([\s\S]*?)^```/gm)) {
+    const file = resolve(repo, path);
+    assert(file.startsWith(repo + sep), path);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, code);
+  }
+  const config = guide.match(/^```json\n(\{ "destination":.*\})\n```/m)[1];
+  const scope = join(repo, "node_modules/@shop");
+  mkdirSync(scope, { recursive: true });
+  symlinkSync(join(repo, "packages/logging"), join(scope, "logging"), "dir");
+  for (const [app, message] of [["api", "Confirmation queued"], ["worker", "Confirmation picked up"]]) {
+    const dir = join(repo, "apps", app);
+    writeFileSync(join(dir, "blyp.config.json"), config);
+    run("npm", ["start", "--workspace=apps/" + app, "--", "job_42"], repo);
+    const row = JSON.parse(readFileSync(join(dir, "logs/log.ndjson"), "utf8"));
+    assert.deepEqual([row.jobId, row.service, row.message], ["job_42", app, message]);
+  }
+  console.log("npm workspaces", "guides/monorepo", "job_42", "OK");
+
   const tests = {
     "guides/open-source-logging-tools": ["ord_42"],
     "guides/javascript-typescript-logging-libraries": ["p_17", "p_17"],
