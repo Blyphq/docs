@@ -32,9 +32,10 @@ for (const path of ["/", "/docs", "/docs/changelog", "/docs/integrations/hyperjs
 const retired = "/docs/guides/hyperjs-logging";
 check(!paths.has(retired), "Retired guide in sitemap");
 for (const suffix of ["", ".md"]) {
-  const res = await fetch(base + retired + suffix, { redirect: "manual" });
+  const res = await fetch(base + retired + suffix, { redirect: "manual", signal: AbortSignal.timeout(30000) });
   const target = new URL(res.headers.get("location") ?? "", base);
-  check(res.status === 308 && target.pathname === "/docs/guides/monorepo" + suffix, "Guide redirect " + suffix);
+  const expected = new URL("/docs/guides/monorepo" + suffix, base);
+  check(res.status === 308 && target.href === expected.href, "Guide redirect " + suffix);
 }
 const indexes = await Promise.all(["/sitemap.md", "/docs/sitemap.md", "/.well-known/sitemap.md", "/llms.txt", "/llms-full.txt", "/docs/guides/llms.txt"].map(async path => [path, await read(path)]));
 for (const [route, body] of indexes) {
