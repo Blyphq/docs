@@ -11,8 +11,8 @@ import assert from "node:assert/strict";
 assert(process.argv[2], "Pass the path to examples/hyperjs in the SDK checkout");
 const demo = resolve(process.argv[2]);
 const root = mkdtempSync(join(tmpdir(), "blyp-hyper-"));
-const guide = readFileSync("app/docs/guides/hyperjs-logging/page.mdx", "utf8");
-const example = guide.split("```ts\n")[1].split("```")[0];
+const reference = readFileSync("app/docs/integrations/hyperjs/page.mdx", "utf8");
+const example = reference.split("```ts\n")[1].split("```")[0];
 const read = file => readFileSync(join(root, file), "utf8");
 async function run(file, check) {
   const child = spawn("bun", ["src/" + file], { cwd: root, env: { ...process.env, PORT: "0" }, stdio: ["ignore", "pipe", "inherit"] });
@@ -60,16 +60,15 @@ try {
   for (const path of ["tsconfig.json", "package.json", "src"]) cpSync(join(demo, path), join(root, path), { recursive: true });
   symlinkSync(join(demo, "node_modules"), join(root, "node_modules"), "dir");
   assert.equal(JSON.parse(read("node_modules/@blyp/core/package.json")).version, "0.1.42");
-  writeFileSync(join(root, "src/orders.ts"), example.replace("port: 3142", "port: 0"));
+  writeFileSync(join(root, "src/reference.ts"), example);
+  writeFileSync(join(root, "src/orders.ts"), `import app from "./reference.ts";
+app.listen({ hostname: "127.0.0.1", port: 0, development: false });
+`);
   execFileSync("bun", ["run", "typecheck"], { cwd: root, stdio: "inherit" });
   await run("orders.ts", async (_, request) => {
     const order = await request({ path: "/orders/1042", status: 200, count: 2 });
-    assert(order.some(row => row.data.pickupCode === "[REDACTED]"));
     assert(order.some(row => row.data.type === "http_request"));
-    const [group] = await request({ method: "POST", path: "/checkout/2", status: 201, count: 1 });
-    assert.equal(group.totalCents, 2500);
-    assert.equal(group.events.length, 2);
-    await request({ method: "POST", path: "/checkout/0", status: 400, count: 1 });
+    await request({ path: "/missing", status: 404, count: 1 });
     await request({ path: "/health", status: 200, count: 0 });
   });
   await run("server.ts", async (url, request) => {
@@ -77,7 +76,7 @@ try {
     assert.equal(scenarios.length, 14);
     for (const scenario of scenarios) await request(scenario);
   });
-  console.log("Verified four tutorial requests and 14 SDK scenarios.");
+  console.log("Verified three integration requests and 14 SDK scenarios.");
 } finally {
   rmSync(root, { recursive: true, force: true });
 }
